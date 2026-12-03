@@ -42,3 +42,15 @@ https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/qdy/la
 @pdone
 @Suxiaoqinx/Netease_url
 @CharlesPikachu/musicdl
+
+---
+
+## Koyze 平台配置
+
+`platforms-five-bundle.json`：Koyze 的五平台接口配置包（QQ音乐 / 酷我音乐 / 网易云 / 酷狗 / 汽水），格式 `koyze-platform-api/1`，可直接在应用内「导入平台」按链接或文件载入。
+
+原始链接
+https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platforms-five-bundle.json
+
+加速链接
+https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platforms-five-bundle.json

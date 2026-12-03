@@ -1,0 +1,1719 @@
+{
+  "format": "koyze-platform-api/1",
+  "platforms": [
+    {
+      "platform": "tx",
+      "name": "QQ音乐",
+      "shortName": "QQ",
+      "baseUrl": "https://c.y.qq.com",
+      "userAgent": "QQMusic 14090508(android 12)",
+      "referer": "https://y.qq.com/",
+      "notes": [
+        "搜索、联想、专辑、旧版歌词走 c.y.qq.com 的 fcgi 接口。",
+        "歌曲详情、榜单、歌单走 u.y.qq.com 的 musicu.fcg，请求体是嵌套 JSON。",
+        "榜单目录 GetAll 与榜单歌曲 GetDetail 的 topid 必须是 JSON 数字，配置里写 {rankId|int}。"
+      ],
+      "playlist": {
+        "links": [
+          {
+            "hosts": [
+              "y.qq.com"
+            ],
+            "idPatterns": [
+              "[?&]id=(\\d+)",
+              "playlist/(\\d+)",
+              "songList/(\\d+)",
+              "taoge/(\\d+)",
+              "/(\\d{5,})"
+            ]
+          }
+        ],
+        "detail": "playlistDetail",
+        "name": "cdlist[0].dissname"
+      },
+      "artwork": {
+        "hosts": [
+          "gtimg.cn",
+          "ggtimg.cn",
+          "imgcache.qq.com"
+        ],
+        "upgrades": [
+          {
+            "pattern": "T00([12])R(?:300x300|500x500)",
+            "replace": "T00$1R1000x1000"
+          }
+        ],
+        "fallbacks": [
+          {
+            "pattern": "R(?:1000x1000|800x800)",
+            "replace": "R500x500"
+          }
+        ]
+      },
+      "calls": [
+        {
+          "id": "search",
+          "label": "搜索",
+          "description": "按关键词搜索歌曲。",
+          "method": "GET",
+          "url": "https://c.y.qq.com/soso/fcgi-bin/search_for_qq_cp",
+          "query": {
+            "w": "{keyword}",
+            "format": "json",
+            "p": "{page}",
+            "n": "{limit}",
+            "cr": "1",
+            "aggr": "1",
+            "lossless": "1",
+            "platform": "h5",
+            "g_tk": "5381"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.song.list",
+            "fields": {
+              "id": "songmid",
+              "name": "songname",
+              "singer": "singer[].name",
+              "album": "albumname",
+              "duration": "interval",
+              "artwork": "albummid",
+              "songmid": "songmid"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "响应可能是 JSONP 文本，解析前先剥回调外壳。",
+              "albummid 为「空」时不出封面。",
+              "interval 单位是秒。"
+            ],
+            "artworkTemplate": "https://y.gtimg.cn/music/photo_new/T002R300x300M000{artwork}.jpg"
+          },
+          "timeoutSeconds": 10
+        },
+        {
+          "id": "suggestions",
+          "label": "搜索联想",
+          "description": "首页搜索框的联想词，按歌曲、歌手、专辑分组。",
+          "method": "GET",
+          "url": "https://c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg",
+          "query": {
+            "is_xml": "0",
+            "key": "{keyword}",
+            "format": "json",
+            "platform": "yqq",
+            "needNewCode": "0"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.order",
+            "durationUnit": "seconds",
+            "notes": [
+              "按 data.order 的顺序遍历分组，取各组 itemlist[].name，最多 8 条。"
+            ]
+          },
+          "timeoutSeconds": 5
+        },
+        {
+          "id": "album",
+          "label": "专辑曲目",
+          "description": "按 albummid 取整张专辑的曲目。",
+          "method": "GET",
+          "url": "https://c.y.qq.com/v8/fcg-bin/fcg_v8_album_info_cp.fcg",
+          "query": {
+            "albummid": "{albumId}",
+            "format": "json",
+            "platform": "h5"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.list",
+            "fields": {
+              "id": "songmid",
+              "name": "songname",
+              "singer": "singer[].name",
+              "album": "albumname",
+              "duration": "interval",
+              "artwork": "albummid",
+              "songmid": "songmid"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "data.aDate / data.name 是发行时间与专辑名，要补进 meta。",
+              "失败时仍是 HTTP 200，code=10（歌单不存在/无权限）；成功时 code=0。",
+              "失败时仍是 HTTP 200，code=10（歌单/专辑不存在或无权限）；成功时 code=0。"
+            ],
+            "failure": {
+              "code": "code",
+              "codes": [
+                "10"
+              ]
+            }
+          },
+          "timeoutSeconds": 10
+        },
+        {
+          "id": "songDetail",
+          "label": "歌曲详情",
+          "description": "用 songmid 换数字 songID，QRC 歌词接口只认数字 ID。",
+          "method": "POST",
+          "url": "https://u.y.qq.com/cgi-bin/musicu.fcg",
+          "body": {
+            "comm": {
+              "ct": "19",
+              "cv": "1859",
+              "uin": "0"
+            },
+            "req": {
+              "module": "music.pf_song_detail_svr",
+              "method": "get_song_detail_yqq",
+              "param": {
+                "song_type": 0,
+                "song_mid": "{songmid}"
+              }
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "User-Agent": "Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1; WOW64; Trident/5.0)"
+          },
+          "bodyEncoding": "json",
+          "responseType": "json",
+          "response": {
+            "listPath": "req.data.track_info",
+            "fields": {
+              "id": "id"
+            },
+            "durationUnit": "seconds",
+            "failure": {
+              "code": "req.code",
+              "codes": [
+                "400",
+                "10"
+              ]
+            },
+            "notes": [
+              "失败时仍是 HTTP 200，code=10（歌单不存在/无权限）；成功时 code=0。",
+              "失败时 HTTP 200 且根 code=0，错误码在 req.code=400；成功时 req.code 缺失或非 400。"
+            ]
+          },
+          "timeoutSeconds": 10
+        },
+        {
+          "id": "lyric",
+          "label": "歌词",
+          "description": "旧版明文歌词接口：按 songmid 直接取 LRC 明文。QRC 逐字歌词需要专用解密，配置层不做。",
+          "method": "GET",
+          "url": "https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg",
+          "query": {
+            "songmid": "{songmid}",
+            "format": "json",
+            "nobase64": "1",
+            "g_tk": "5381",
+            "platform": "h5"
+          },
+          "headers": {
+            "Referer": "https://y.qq.com/"
+          },
+          "responseType": "json",
+          "response": {
+            "fields": {
+              "lyric": "lyric"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "nobase64=1 让接口直接在 lyric 字段返回明文 LRC。"
+            ]
+          },
+          "timeoutSeconds": 10
+        },
+        {
+          "id": "rankCategories",
+          "label": "榜单分类",
+          "description": "取全部榜单目录（巅峰榜/地区榜/特色榜/全球榜四组），返回扁平列表。",
+          "method": "POST",
+          "url": "https://u.y.qq.com/cgi-bin/musicu.fcg",
+          "body": {
+            "toplist": {
+              "module": "musicToplist.ToplistInfoServer",
+              "method": "GetAll",
+              "param": {}
+            },
+            "comm": {
+              "uin": 0,
+              "format": "json",
+              "ct": 24,
+              "cv": 0
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "Referer": "https://y.qq.com/",
+            "User-Agent": "Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1; WOW64; Trident/5.0)"
+          },
+          "bodyEncoding": "json",
+          "responseType": "json",
+          "response": {
+            "listPath": "toplist.data.group[].toplist",
+            "fields": {
+              "id": "topId",
+              "name": "title",
+              "artwork": "frontPicUrl || mbFrontPicUrl"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "响应按 group[] 分组，listPath 里的 group[].toplist 会把四组摊平成一份列表。",
+              "topId 是数字，往下取歌曲时要用 {rankId|int}，写成字符串会返回空列表。",
+              "frontPicUrl 用 http，运行时统一升到 https。"
+            ]
+          },
+          "timeoutSeconds": 12
+        },
+        {
+          "id": "rankSongs",
+          "label": "榜单歌曲",
+          "description": "按榜单 topid 取歌曲，桌面版接口。",
+          "method": "POST",
+          "url": "https://u.y.qq.com/cgi-bin/musicu.fcg",
+          "body": {
+            "toplist": {
+              "module": "musicToplist.ToplistInfoServer",
+              "method": "GetDetail",
+              "param": {
+                "topid": "{rankId|int}",
+                "num": "{limit}",
+                "period": ""
+              }
+            },
+            "comm": {
+              "uin": 0,
+              "format": "json",
+              "ct": 20,
+              "cv": 1859
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "User-Agent": "Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1; WOW64; Trident/5.0)"
+          },
+          "bodyEncoding": "json",
+          "responseType": "json",
+          "response": {
+            "listPath": "toplist.data.songInfoList",
+            "fields": {
+              "id": "mid",
+              "name": "title",
+              "singer": "singer[].name",
+              "album": "album.name",
+              "duration": "interval",
+              "artwork": "album.mid",
+              "songmid": "mid"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "响应可能是 JSONP 文本。",
+              "songmid 必须用 mid；file.media_mid 是文件 ID，写进 hash 会解析出无效地址。",
+              "topid 是 JSON 数字：配置里写 {rankId|int}，传字符串会被服务端当成「无此榜单」返回空列表而不是报错。",
+              "album.mid 是裸专辑 id，用 artworkTemplate 拼封面；T002R500x500M000 是 QQ 封面固定格式。",
+              "album.mid 是裸专辑 id，必须用 artworkTemplate 拼成 https://y.gtimg.cn/music/photo_new/T002R500x500M000<albummid>.jpg；少了 .jpg 后缀会 404。平台级 upgrades 再把 500x500 提到 1000x1000。"
+            ],
+            "artworkTemplate": "https://y.gtimg.cn/music/photo_new/T002R500x500M000{artwork}.jpg"
+          },
+          "timeoutSeconds": 10
+        },
+        {
+          "id": "playlistDetail",
+          "label": "歌单详情",
+          "description": "按歌单 id 取曲目与歌单名，无需登录（私密歌单除外）。",
+          "method": "GET",
+          "url": "https://c.y.qq.com/qzone/fcg-bin/fcg_ucc_getcdinfo_byids_cp.fcg",
+          "query": {
+            "type": "1",
+            "json": "1",
+            "utf8": "1",
+            "onlysong": "0",
+            "new_format": "1",
+            "disstid": "{playlistId}",
+            "loginUin": "0",
+            "hostUin": "0",
+            "format": "json",
+            "inCharset": "utf8",
+            "outCharset": "utf-8",
+            "notice": "0",
+            "platform": "yqq.json",
+            "needNewCode": "0",
+            "g_tk": "5381"
+          },
+          "headers": {
+            "Referer": "https://y.qq.com/portal/player.html",
+            "Origin": "https://y.qq.com"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "cdlist[0].songlist",
+            "fields": {
+              "id": "mid || songmid",
+              "name": "title || name",
+              "singer": "singer[].name",
+              "album": "album.name",
+              "duration": "interval",
+              "artwork": "album.mid",
+              "songmid": "mid || songmid"
+            },
+            "durationUnit": "seconds",
+            "artworkTemplate": "https://y.gtimg.cn/music/photo_new/T002R300x300M000{artwork}.jpg",
+            "notes": [
+              "file.size_hires / size_flac / size_320mp3 决定可用音质；字段映射表达不了「非零则加入列表」，导入后 types 为空。",
+              "失败时仍是 HTTP 200，code=10（歌单不存在/无权限）；成功时 code=0。",
+              "失败时仍是 HTTP 200，code=10（歌单/专辑不存在或无权限）；成功时 code=0。"
+            ],
+            "failure": {
+              "code": "code",
+              "codes": [
+                "10"
+              ]
+            }
+          },
+          "timeoutSeconds": 15
+        }
+      ]
+    },
+    {
+      "platform": "kw",
+      "name": "酷我音乐",
+      "shortName": "酷我",
+      "baseUrl": "https://search.kuwo.cn",
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+      "referer": "https://www.kuwo.cn/",
+      "headers": {
+        "Cookie": "kw_token="
+      },
+      "notes": [
+        "搜索、专辑、歌单搜索共用一个 /r.s 接口，靠 st / ft 参数区分。",
+        "榜单走 kbangserver.kuwo.cn 的 ksong.s，明文 JSON，免登录。",
+        "歌词走 m.kuwo.cn/newh5/singles/songinfoandlrc，需要 httpsStatus=1；该接口偶发限流。"
+      ],
+      "playlist": {
+        "links": [
+          {
+            "hosts": [
+              "kuwo.cn"
+            ],
+            "idPatterns": [
+              "[?&]id=(\\d+)",
+              "playlist/(\\d+)",
+              "pid=(\\d+)",
+              "detail/(\\d+)"
+            ]
+          }
+        ],
+        "detail": "songListDetail",
+        "name": "title || info.name",
+        "paging": {
+          "pageParam": "pn",
+          "sizeParam": "rn",
+          "pageSize": 1000,
+          "startPage": 0,
+          "maxPages": 1
+        }
+      },
+      "artwork": {
+        "hosts": [
+          "kuwo.cn",
+          "kwcdn.kuwo.cn"
+        ],
+        "upgrades": [
+          {
+            "pattern": "^https?://img1\\.kwcdn\\.kuwo\\.cn/",
+            "replace": "https://img1.kuwo.cn/"
+          },
+          {
+            "pattern": "/120/",
+            "replace": "/500/"
+          }
+        ],
+        "fallbacks": [
+          {
+            "pattern": "/500/",
+            "replace": "/300/"
+          },
+          {
+            "pattern": "/500/",
+            "replace": "/120/"
+          }
+        ]
+      },
+      "calls": [
+        {
+          "id": "search",
+          "label": "搜索",
+          "description": "按关键词搜索歌曲。",
+          "method": "GET",
+          "url": "https://search.kuwo.cn/r.s",
+          "query": {
+            "client": "kt",
+            "all": "{keyword}",
+            "pn": "{pageIndex}",
+            "rn": "{limit}",
+            "uid": "794762570",
+            "ver": "kwplayer_ar_9.2.2.1",
+            "vipver": "1",
+            "show_copyright_off": "1",
+            "newver": "1",
+            "ft": "music",
+            "cluster": "0",
+            "strategy": "2012",
+            "encoding": "utf8",
+            "rformat": "json",
+            "vermerge": "1",
+            "mobi": "1",
+            "issubtitle": "1"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "abslist",
+            "fields": {
+              "id": "MUSICRID",
+              "name": "SONGNAME",
+              "singer": "ARTIST",
+              "album": "ALBUM",
+              "duration": "DURATION",
+              "artwork": "web_albumpic_short",
+              "songmid": "MUSICRID"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "MUSICRID 形如 MUSIC_12345，取数字部分作 songmid。",
+              "榜单接口返回小写字段（rid/id/name/artist/duration），解析要兼容两种大小写。",
+              "rn 有隐藏上限：传 100 及以上反而只返回 10 首。",
+              "web_albumpic_short 是相对路径（120/75/54/xxx.jpg），必须用 artworkTemplate 补上 img1.kuwo.cn/star/albumcover 前缀，否则解析不出可用地址。"
+            ],
+            "artworkTemplate": "https://img1.kuwo.cn/star/albumcover/{artwork}"
+          },
+          "timeoutSeconds": 10
+        },
+        {
+          "id": "album",
+          "label": "专辑曲目",
+          "description": "按专辑 id 取曲目，固定每页 50 首翻页。",
+          "method": "GET",
+          "url": "https://search.kuwo.cn/r.s",
+          "query": {
+            "st": "albuminfo",
+            "albumid": "{albumId}",
+            "encoding": "utf8",
+            "rformat": "json",
+            "client": "kt",
+            "pn": "{pageIndex}",
+            "rn": "50",
+            "vipver": "1",
+            "mobi": "1",
+            "show_copyright_off": "1",
+            "newver": "1"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "abslist",
+            "fields": {
+              "id": "MUSICRID",
+              "name": "SONGNAME",
+              "singer": "ARTIST",
+              "album": "ALBUM",
+              "duration": "DURATION",
+              "artwork": "web_albumpic_short",
+              "songmid": "MUSICRID"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "短页或整页重复说明已经到底。",
+              "web_albumpic_short 是相对路径（120/75/54/xxx.jpg），必须用 artworkTemplate 补上 img1.kuwo.cn/star/albumcover 前缀，否则解析不出可用地址。"
+            ],
+            "artworkTemplate": "https://img1.kuwo.cn/star/albumcover/{artwork}"
+          },
+          "timeoutSeconds": 10
+        },
+        {
+          "id": "artwork",
+          "label": "封面",
+          "description": "按 rid 取 500px 封面地址。",
+          "method": "GET",
+          "url": "https://artistpicserver.kuwo.cn/pic.web",
+          "query": {
+            "corp": "kuwo",
+            "type": "rid_pic",
+            "pictype": "500",
+            "size": "500",
+            "rid": "{songId}"
+          },
+          "responseType": "text",
+          "response": {
+            "durationUnit": "seconds",
+            "notes": [
+              "响应体直接就是图片地址，不是 JSON。"
+            ]
+          },
+          "timeoutSeconds": 5
+        },
+        {
+          "id": "rankSongs",
+          "label": "榜单歌曲",
+          "description": "按榜单 id 取歌曲，支持翻页。",
+          "method": "GET",
+          "url": "https://kbangserver.kuwo.cn/ksong.s",
+          "query": {
+            "from": "pc",
+            "fmt": "json",
+            "pn": "{pageIndex}",
+            "rn": "{limit}",
+            "type": "bang",
+            "data": "content",
+            "id": "{rankId}",
+            "show_copyright_off": "1"
+          },
+          "headers": {
+            "User-Agent": "kwplayer_ar_9.2.2.1",
+            "Referer": "https://www.kuwo.cn/"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "musiclist",
+            "fields": {
+              "id": "id",
+              "name": "name",
+              "singer": "artist",
+              "album": "album",
+              "albumId": "albumid",
+              "duration": "song_duration",
+              "songmid": "id"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "song_duration 才是秒数；duration 字段是「当前排名第几首」之类的序号，拿来当时长会显示成 0:01。",
+              "id 是纯数字，播放时音源脚本需要 MUSIC_ 前缀，运行时按平台规则补。",
+              "pn 从 0 开始，rn 上限约 300。",
+              "榜单曲目不带封面字段：kbangserver 只给 id/name/artist/albumid，封面路径里的 s4s55/27 是哈希分段，无法由 id 推导，逐曲再查详情会把并发打爆。榜单页这几首显示占位图；播放时走平台级 artwork 规则能升级的只有本身带地址的封面，因此酷我榜单不做单曲补图。"
+            ]
+          },
+          "timeoutSeconds": 12
+        },
+        {
+          "id": "songListSearch",
+          "label": "歌单搜索",
+          "description": "按关键词搜索歌单。",
+          "method": "GET",
+          "url": "https://search.kuwo.cn/r.s",
+          "query": {
+            "client": "kt",
+            "all": "{keyword}",
+            "pn": "{pageIndex}",
+            "rn": "{limit}",
+            "ft": "songlist",
+            "cluster": "0",
+            "strategy": "2012",
+            "encoding": "utf8",
+            "rformat": "json",
+            "vermerge": "1",
+            "mobi": "1"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "abslist",
+            "fields": {
+              "id": "playlistid",
+              "name": "name",
+              "singer": "nickname",
+              "artwork": "pic"
+            },
+            "durationUnit": "seconds"
+          },
+          "timeoutSeconds": 10
+        },
+        {
+          "id": "songListDetail",
+          "label": "歌单详情",
+          "description": "按歌单 id 取歌曲。",
+          "method": "GET",
+          "url": "https://nplserver.kuwo.cn/pl.svc",
+          "query": {
+            "op": "getlistinfo",
+            "pid": "{songListId}",
+            "pn": "{pageIndex}",
+            "rn": "{limit}",
+            "encode": "utf8",
+            "keyset": "pl2012",
+            "identity": "kuwo",
+            "pcjson": "1",
+            "vipver": "1"
+          },
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36",
+            "Referer": "https://www.kuwo.cn/"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "musiclist",
+            "fields": {
+              "id": "id || MUSICRID",
+              "songmid": "id || MUSICRID",
+              "name": "name || SONGNAME",
+              "singer": "artist || ARTIST",
+              "album": "album || ALBUM",
+              "duration": "duration || DURATION",
+              "artwork": "albumpic || web_albumpic_short"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "歌单名在根节点的 title 或 info.name。",
+              "必须显式带 vipver（0 或 1 均可）：缺这个参数服务端返回 musiclist: [] 且 state 正常，是静默失败而不是报错。",
+              "pcjson=1 下曲目是新一代字段名（id/name/artist/album/duration/albumpic），老版 MUSICRID/SONGNAME/ARTIST/ALBUM/web_albumpic_short 已经不下发，字段映射用 || 同时兼容两代。"
+            ]
+          },
+          "timeoutSeconds": 10
+        },
+        {
+          "id": "lyric",
+          "label": "歌词",
+          "description": "H5 歌词接口：按音乐 id 返回逐行数组，时间单位是秒，文本在 lineLyric。",
+          "method": "GET",
+          "url": "https://m.kuwo.cn/newh5/singles/songinfoandlrc",
+          "query": {
+            "musicId": "{songmid|digits}",
+            "httpsStatus": "1"
+          },
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+            "Referer": "https://www.kuwo.cn/"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.lrclist",
+            "lyricLines": {
+              "path": "data.lrclist",
+              "time": "time",
+              "text": "lineLyric",
+              "timeUnit": "seconds"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "必须带 httpsStatus=1，少了会返回 status=301「音乐查询失败」。",
+              "歌单/搜索返回的 id 形如 MUSIC_118990，歌词接口只吃纯数字，所以用 {songmid|digits} 取数字部分。",
+              "时间字段是字符串形式的秒（如 \"4.41\"），由运行时折算成 [mm:ss.xx]。"
+            ]
+          },
+          "timeoutSeconds": 10
+        }
+      ],
+      "leaderboards": [
+        {
+          "id": "16",
+          "name": "酷我热歌榜"
+        },
+        {
+          "id": "93",
+          "name": "酷我飙升榜"
+        },
+        {
+          "id": "17",
+          "name": "酷我新歌榜"
+        },
+        {
+          "id": "22",
+          "name": "酷我欧美榜"
+        },
+        {
+          "id": "23",
+          "name": "酷我日韩榜"
+        },
+        {
+          "id": "26",
+          "name": "酷我经典榜"
+        },
+        {
+          "id": "27",
+          "name": "中国TOP排行榜"
+        },
+        {
+          "id": "25",
+          "name": "钱柜KTV榜"
+        }
+      ]
+    },
+    {
+      "platform": "wy",
+      "name": "网易云音乐",
+      "shortName": "网易",
+      "baseUrl": "https://interface.music.163.com",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      "referer": "https://music.163.com/",
+      "headers": {
+        "Origin": "https://music.163.com",
+        "Referer": "https://music.163.com/",
+        "Accept": "*/*",
+        "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+        "Connection": "keep-alive"
+      },
+      "notes": [
+        "搜索、歌单详情、榜单均使用 music.163.com 的公开明文接口，可直接导入。",
+        "榜单目录取 /api/toplist，榜单歌曲复用 /api/playlist/detail（榜单 id 即歌单 id）。",
+        "歌词、评论、相似歌曲等接口依赖 eapi/weapi 加密，未包含在此配置中。"
+      ],
+      "playlist": {
+        "links": [
+          {
+            "hosts": [
+              "music.163.com",
+              "163.com"
+            ],
+            "idPatterns": [
+              "[?&]id=(\\d+)",
+              "playlist/(\\d+)",
+              "[?&]list=(\\d+)"
+            ]
+          },
+          {
+            "hosts": [
+              "163cn.tv"
+            ],
+            "idPatterns": [
+              "[?&]id=(\\d+)",
+              "(\\d{5,})"
+            ],
+            "followRedirect": true
+          }
+        ],
+        "detail": "playlistDetail",
+        "name": "playlist.name",
+        "trackIds": "playlist.trackIds[].id",
+        "batch": {
+          "call": "playlistTracks",
+          "size": 100,
+          "concurrency": 3,
+          "idsParam": "c",
+          "encode": "json",
+          "itemTemplate": {
+            "id": "{id}",
+            "v": 0
+          }
+        }
+      },
+      "artwork": {
+        "hosts": [
+          "126.net",
+          "music.163.com"
+        ],
+        "upgrades": [
+          {
+            "pattern": "(\\?.*)?$",
+            "replace": "?param=1000y1000"
+          }
+        ],
+        "fallbacks": [
+          {
+            "pattern": "(\\?.*)?$",
+            "replace": "?param=500y500"
+          },
+          {
+            "pattern": "\\?.*$",
+            "replace": ""
+          }
+        ]
+      },
+      "calls": [
+        {
+          "id": "search",
+          "label": "搜索歌曲",
+          "description": "公开明文搜索接口，按关键词返回歌曲。",
+          "method": "GET",
+          "url": "https://music.163.com/api/search/get/web",
+          "query": {
+            "s": "{keyword}",
+            "type": "1",
+            "offset": "{offset}",
+            "total": "true",
+            "limit": "{limit}"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "result.songs",
+            "fields": {
+              "id": "id",
+              "name": "name",
+              "singer": "artists[].name",
+              "album": "album.name",
+              "duration": "duration",
+              "songmid": "id"
+            },
+            "durationUnit": "milliseconds",
+            "notes": [
+              "duration 单位是毫秒。",
+              "搜索结果没有可用封面字段（只有 album.picId 数字，拼地址要算 hash）；缺封面时运行时调 songDetail 用 al.picUrl 补一张，列表页先用占位图。"
+            ]
+          },
+          "timeoutSeconds": 10
+        },
+        {
+          "id": "rankCategories",
+          "label": "榜单分类",
+          "description": "取官方榜单目录（约 60 个），返回 id、名称与封面。",
+          "method": "GET",
+          "url": "https://music.163.com/api/toplist",
+          "headers": {
+            "Referer": "https://music.163.com/"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "list",
+            "fields": {
+              "id": "id",
+              "name": "name",
+              "artwork": "coverImgUrl"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "榜单 id 就是对应歌单 id，取歌曲可以复用歌单详情接口。",
+              "目录里混有「小天才热歌榜」这类合作榜，数量随运营变化。"
+            ]
+          },
+          "timeoutSeconds": 12
+        },
+        {
+          "id": "rankSongs",
+          "label": "榜单歌曲",
+          "description": "榜单即歌单：按榜单 id 取 playlist.detail，一次返回完整 tracks。",
+          "method": "POST",
+          "url": "https://music.163.com/api/playlist/detail",
+          "body": {
+            "id": "{rankId}"
+          },
+          "headers": {
+            "Origin": "https://music.163.com",
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          "bodyEncoding": "form",
+          "responseType": "json",
+          "response": {
+            "listPath": "result.tracks",
+            "fields": {
+              "id": "id",
+              "name": "name",
+              "singer": "artists[].name",
+              "album": "album.name",
+              "duration": "duration",
+              "artwork": "album.picUrl",
+              "songmid": "id"
+            },
+            "durationUnit": "milliseconds",
+            "notes": [
+              "result.tracks 直接给完整曲目，不需要再按 trackIds 二次查询。",
+              "这里是老版明文 api，字段是 artists/album/duration（不是新版 ar/al/dt）。",
+              "一次返回 200 首以内全部曲目，翻页由运行时截取。"
+            ]
+          },
+          "timeoutSeconds": 15
+        },
+        {
+          "id": "playlistDetail",
+          "label": "歌单详情",
+          "description": "取歌单名与完整 trackIds；这一步是明文接口，不走 eapi。",
+          "method": "POST",
+          "url": "https://music.163.com/api/v6/playlist/detail",
+          "body": {
+            "id": "{playlistId}"
+          },
+          "headers": {
+            "Origin": "https://music.163.com",
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          "bodyEncoding": "form",
+          "responseType": "json",
+          "response": {
+            "listPath": "playlist.trackIds",
+            "fields": {
+              "id": "id"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "tracks 只回前若干首，完整顺序必须读 trackIds。",
+              "这条走 music.163.com 的明文 api（不是 weapi），导入配置才能用。",
+              "失败时仍是 HTTP 200，但 code=404（歌单/资源不存在）且 msg 给出原因；成功时 code=200。声明 failure 让这种情况报错而不是空列表。"
+            ],
+            "failure": {
+              "code": "code",
+              "codes": [
+                "404",
+                "-460",
+                "400"
+              ]
+            }
+          },
+          "timeoutSeconds": 12
+        },
+        {
+          "id": "playlistTracks",
+          "label": "歌单曲目详情",
+          "description": "用一批 trackId 换歌曲详情，明文接口。",
+          "method": "POST",
+          "url": "https://interface3.music.163.com/api/v3/song/detail",
+          "body": {
+            "c": "{c}"
+          },
+          "headers": {
+            "Origin": "https://music.163.com",
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          "bodyEncoding": "form",
+          "responseType": "json",
+          "response": {
+            "listPath": "songs",
+            "fields": {
+              "id": "id",
+              "name": "name",
+              "singer": "ar[].name",
+              "album": "al.name",
+              "duration": "dt",
+              "artwork": "al.picUrl",
+              "songmid": "id"
+            },
+            "durationUnit": "milliseconds",
+            "notes": [
+              "c 是 [{\"id\":101,\"v\":0}] 形式的 JSON 字符串，单批上限 100 首。"
+            ]
+          },
+          "timeoutSeconds": 15
+        },
+        {
+          "id": "songDetail",
+          "label": "歌曲详情",
+          "description": "按歌曲 id 批量取详情；搜索接口只给 picId，拼不出封面地址，封面要从这里取。",
+          "method": "GET",
+          "url": "https://music.163.com/api/v3/song/detail",
+          "query": {
+            "c": "[{\"id\":{id}}]"
+          },
+          "headers": {
+            "Referer": "https://music.163.com/"
+          },
+          "responseType": "json",
+          "timeoutSeconds": 10,
+          "response": {
+            "listPath": "songs[]",
+            "fields": {
+              "id": "id",
+              "name": "name",
+              "singer": "ar[].name",
+              "album": "al.name",
+              "duration": "dt",
+              "artwork": "al.picUrl",
+              "songmid": "id"
+            },
+            "durationUnit": "milliseconds",
+            "notes": [
+              "c 是 JSON 数组，URL 编码后形如 %5B%7B%22id%22%3A123%7D%5D。",
+              "新版字段是 ar/al/dt（不是旧版的 artists/album/duration）。",
+              "al.picUrl 是可直接使用的封面地址，搜索接口没有这个字段。",
+              "这里只用作封面兜底：运行时先看歌曲本身有没有封面，缺了才调这条。"
+            ]
+          }
+        },
+        {
+          "id": "lyric",
+          "label": "歌词",
+          "description": "明文歌词接口，按歌曲 id 取 LRC 与翻译。",
+          "method": "GET",
+          "url": "https://music.163.com/api/song/lyric",
+          "query": {
+            "id": "{id}",
+            "lv": "1",
+            "kv": "1",
+            "tv": "-1"
+          },
+          "responseType": "json",
+          "response": {
+            "fields": {
+              "lyric": "lrc.lyric",
+              "translation": "tlyric.lyric"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "lrc.lyric 是 LRC 文本，tlyric.lyric 是翻译，可能为空。"
+            ]
+          },
+          "timeoutSeconds": 10
+        }
+      ]
+    },
+    {
+      "platform": "kg",
+      "name": "酷狗音乐",
+      "shortName": "酷狗",
+      "baseUrl": "https://mobiles.kugou.com/api/v3",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      "referer": "https://www.kugou.com/",
+      "notes": [
+        "搜索走 songsearch.kugou.com，专辑/榜单/歌单走 mobiles.kugou.com 的 v3 接口，全部免登录。",
+        "歌词走 lyrics.kugou.com，需要 KG-RC 与 KG-THash 请求头。",
+        "移动端证书不覆盖 mobilecdn.kugou.com，所以统一用 mobiles.kugou.com。"
+      ],
+      "playlist": {
+        "links": [
+          {
+            "hosts": [
+              "kugou.com"
+            ],
+            "idPatterns": [
+              "special/single/(\\d+)",
+              "plist/list/(\\d+)",
+              "specialid=(\\d+)",
+              "/(\\d{4,})(?:\\.html)?"
+            ]
+          }
+        ],
+        "detail": "songListDetail",
+        "name": "data.specialname",
+        "nameCall": "playlistInfo",
+        "paging": {
+          "pageParam": "page",
+          "sizeParam": "pagesize",
+          "pageSize": 100,
+          "startPage": 1,
+          "maxPages": 30
+        }
+      },
+      "artwork": {
+        "hosts": [
+          "kugou.com",
+          "kgimg.com"
+        ],
+        "upgrades": [
+          {
+            "pattern": "\\{size\\}",
+            "replace": "480"
+          },
+          {
+            "pattern": "(imge\\.kugou\\.com/[^/]+/)\\d+/",
+            "replace": "$11000/"
+          }
+        ],
+        "fallbacks": [
+          {
+            "pattern": "(imge\\.kugou\\.com/[^/]+/)\\d+/",
+            "replace": "$1480/"
+          },
+          {
+            "pattern": "(imge\\.kugou\\.com/[^/]+/)\\d+/",
+            "replace": "$1240/"
+          }
+        ]
+      },
+      "calls": [
+        {
+          "id": "search",
+          "label": "搜索",
+          "description": "按关键词搜索歌曲，支持翻页。",
+          "method": "GET",
+          "url": "https://songsearch.kugou.com/song_search_v2",
+          "query": {
+            "keyword": "{keyword}",
+            "page": "{page}",
+            "pagesize": "{limit}",
+            "userid": "0",
+            "clientver": "",
+            "platform": "WebFilter",
+            "filter": "2",
+            "iscorrection": "1",
+            "privilege_filter": "0",
+            "area_code": "1"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.lists",
+            "fields": {
+              "id": "FileHash",
+              "hash": "FileHash",
+              "name": "SongName",
+              "singer": "Singers[].name",
+              "album": "AlbumName",
+              "duration": "Duration",
+              "artwork": "Image",
+              "songmid": "Audioid"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "error_code 非 0 视为失败。",
+              "每项可能带 Grp 子列表，需要展开后按 hash 去重。",
+              "缺 SongName 时用 filename 的「歌手 - 歌名」拆分。",
+              "FileHash / HQFileHash / SQFileHash 分别是 128k / 320k / 无损的 hash。"
+            ]
+          },
+          "timeoutSeconds": 10
+        },
+        {
+          "id": "album",
+          "label": "专辑曲目",
+          "description": "一次返回整张专辑的曲目，顺序即专辑顺序。",
+          "method": "GET",
+          "url": "https://mobiles.kugou.com/api/v3/album/song",
+          "query": {
+            "albumid": "{albumId}",
+            "page": "1",
+            "pagesize": "{limit}",
+            "version": "9108"
+          },
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.info",
+            "fields": {
+              "id": "hash",
+              "hash": "hash",
+              "name": "filename",
+              "singer": "filename",
+              "duration": "duration",
+              "songmid": "album_audio_id"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "不返回 SongName / Singers，歌名与歌手只能从 filename 拆。",
+              "320hash / sqhash 是高音质 hash，要一并带进 meta。"
+            ]
+          },
+          "timeoutSeconds": 12
+        },
+        {
+          "id": "lyric",
+          "label": "歌词",
+          "description": "按歌名、歌手、hash 与时长找候选，取第一条的 id/accesskey 再下载。",
+          "method": "GET",
+          "url": "https://lyrics.kugou.com/search",
+          "query": {
+            "ver": "1",
+            "man": "yes",
+            "client": "pc",
+            "keyword": "{keyword}",
+            "hash": "{hash}",
+            "timelength": "{durationMs}"
+          },
+          "headers": {
+            "KG-RC": "1",
+            "KG-THash": "expand_search_manager.cpp:852736169:451",
+            "User-Agent": "KuGou2012-9020-ExpandSearchManager"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "candidates",
+            "fields": {
+              "id": "id",
+              "hash": "accesskey"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "取第一条候选的 id 与 accesskey 去下载。"
+            ]
+          },
+          "timeoutSeconds": 10,
+          "extract": {
+            "lyricId": "candidates[0].id",
+            "accessKey": "candidates[0].accesskey"
+          },
+          "then": {
+            "method": "GET",
+            "url": "https://lyrics.kugou.com/download",
+            "query": {
+              "ver": "1",
+              "client": "pc",
+              "id": "{lyricId}",
+              "accesskey": "{accessKey}",
+              "fmt": "lrc",
+              "charset": "utf8"
+            },
+            "headers": {
+              "KG-RC": "1",
+              "KG-THash": "expand_search_manager.cpp:852736169:451",
+              "User-Agent": "KuGou2012-9020-ExpandSearchManager"
+            },
+            "responseType": "json",
+            "timeoutSeconds": 10,
+            "response": {
+              "fields": {
+                "lyric": "content"
+              },
+              "durationUnit": "seconds",
+              "notes": [
+                "content 是 base64 编码的 UTF-8 歌词，decode: base64 解码后即 LRC 文本。"
+              ]
+            },
+            "decode": "base64"
+          }
+        },
+        {
+          "id": "rankCategories",
+          "label": "榜单分类",
+          "description": "取榜单目录；失败时回退到内置的八个榜。",
+          "method": "GET",
+          "url": "https://mobiles.kugou.com/api/v3/rank/list",
+          "query": {
+            "parentid": "0",
+            "withsong": "0",
+            "with_res_tag": "0"
+          },
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.info",
+            "fields": {
+              "id": "rankid",
+              "name": "rankname",
+              "artwork": "imgurl"
+            },
+            "durationUnit": "seconds"
+          },
+          "timeoutSeconds": 10
+        },
+        {
+          "id": "rankSongs",
+          "label": "榜单歌曲",
+          "description": "按榜单 id 取歌曲，支持翻页。",
+          "method": "GET",
+          "url": "https://mobiles.kugou.com/api/v3/rank/song",
+          "query": {
+            "version": "9108",
+            "ranktype": "1",
+            "plat": "0",
+            "pagesize": "{limit}",
+            "area_code": "1",
+            "page": "{page}",
+            "rankid": "{rankId}",
+            "with_res_tag": "0",
+            "show_portrait_mv": "1"
+          },
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.info",
+            "fields": {
+              "id": "hash",
+              "hash": "hash",
+              "name": "filename",
+              "singer": "authors[].author_name",
+              "duration": "duration",
+              "artwork": "album_sizable_cover",
+              "songmid": "album_audio_id"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "errcode 非 0 视为失败。",
+              "album_sizable_cover 带 {size} 占位符且是 http 地址，用 artworkTemplate 直接给出 480 尺寸的 https 地址。",
+              "album_sizable_cover 是完整 http 地址，只含 {size} 占位符；平台级 artwork 规则把 {size} 换成 480 并升级到 https。"
+            ]
+          },
+          "timeoutSeconds": 12
+        },
+        {
+          "id": "songListSearch",
+          "label": "歌单搜索",
+          "description": "按关键词搜索用户歌单。",
+          "method": "GET",
+          "url": "https://mobiles.kugou.com/api/v3/search/special",
+          "query": {
+            "keyword": "{keyword}",
+            "page": "{page}",
+            "pagesize": "{limit}",
+            "version": "9108"
+          },
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.info",
+            "fields": {
+              "id": "specialid",
+              "name": "specialname",
+              "singer": "nickname",
+              "album": "songcount",
+              "artwork": "imgurl"
+            },
+            "durationUnit": "seconds"
+          },
+          "timeoutSeconds": 10
+        },
+        {
+          "id": "songListDetail",
+          "label": "歌单详情",
+          "description": "按歌单 id 取歌曲。",
+          "method": "GET",
+          "url": "https://mobiles.kugou.com/api/v3/special/song",
+          "query": {
+            "specialid": "{songListId}",
+            "page": "{page}",
+            "pagesize": "{limit}",
+            "version": "9108",
+            "plat": "0",
+            "area_code": "1"
+          },
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.info",
+            "fields": {
+              "id": "hash",
+              "hash": "hash",
+              "name": "songname || filename",
+              "singer": "authors[].author_name",
+              "duration": "duration",
+              "artwork": "album_sizable_cover",
+              "songmid": "album_audio_id"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "部分条目没有 songname，只能退回 filename（形如「歌手 - 歌名」）。"
+            ]
+          },
+          "timeoutSeconds": 12
+        },
+        {
+          "id": "playlistInfo",
+          "label": "歌单元信息",
+          "description": "取歌单名与曲目总数。",
+          "method": "GET",
+          "url": "https://mobiles.kugou.com/api/v3/special/info",
+          "query": {
+            "specialid": "{songListId}",
+            "version": "9108",
+            "plat": "0",
+            "area_code": "1"
+          },
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data",
+            "fields": {
+              "id": "specialid",
+              "name": "specialname"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "songcount 是曲目总数，可用于进度。"
+            ]
+          },
+          "timeoutSeconds": 10
+        }
+      ]
+    },
+    {
+      "platform": "qishui",
+      "name": "汽水音乐",
+      "shortName": "汽水",
+      "baseUrl": "https://open.qishui.com",
+      "userAgent": "LunaOpenSDK/1.0.10",
+      "notes": [
+        "搜索走汽水车机端公开协议：先匿名取 client_token，再 POST 搜索；不需要登录、Cookie 或客户端签名。方案来自 GitHub 项目 xiaodke-rgb/qishui-card，已于 2026-12-01 真实验证返回 20 条歌曲。",
+        "网页端 /luna/search/track 目前会被网关降级（200 空响应 + tt_stable），车机端 /api/luna/v1/platform/search/ 不受影响。",
+        "只做歌曲/歌单/榜单的搜索与展示；播放地址仍要由你自己导入的音源脚本解析，本配置不提供直链。",
+        "会员歌曲只能试听：完整播放需要官方客户端签名与音频解密，本配置不涉及。",
+        "时长来自 base_info.duration_ms，单位是毫秒。",
+        "封面拼接 album.url_cover.uri 的 pics 域名与 tplv-b829550vbb 缩放模板，该前缀在真实响应中一致。"
+      ],
+      "leaderboards": [
+        {
+          "id": "7036274230471712007",
+          "name": "热歌榜"
+        },
+        {
+          "id": "7060812597884869927",
+          "name": "新歌榜"
+        },
+        {
+          "id": "7061475546400005410",
+          "name": "欧美榜"
+        },
+        {
+          "id": "7415959718721494311",
+          "name": "音乐人歌曲榜"
+        }
+      ],
+      "calls": [
+        {
+          "id": "search",
+          "label": "搜索歌曲",
+          "description": "汽水车机端关键词搜索：第一步匿名取 client_token，第二步带 access-token 搜歌。",
+          "method": "GET",
+          "url": "/api/luna/v1/platform/client/token/get/",
+          "query": {
+            "trigger_type": "cold_start",
+            "aid": "765213",
+            "app_id": "765213",
+            "app_name": "byte_autoservice_lite",
+            "version_code": "100010",
+            "version_name": "1.0.10",
+            "channel": "bydSong",
+            "sdk_aid": "753999",
+            "caller_name": "luna_open_sdk",
+            "sdk_version_code": "100000100",
+            "sdk_version_name": "0.0.1",
+            "sdk_channel": "Test",
+            "vehicle_type": "BYD",
+            "device_brand": "BYD",
+            "device_type": "BYD",
+            "device_platform": "android",
+            "resolution": "1920x1080",
+            "os_version": "13",
+            "ac": "wifi",
+            "device_id": "1234567890123456789",
+            "did": "1234567890123456789",
+            "iid": "1234567890123456789",
+            "vehicle_id": "qishui-1234567890123456789",
+            "_timestamp": "{now}",
+            "_nonce": "{nonce}"
+          },
+          "responseType": "json",
+          "timeoutSeconds": 15,
+          "extract": {
+            "clientToken": "client_token"
+          },
+          "then": {
+            "method": "POST",
+            "url": "https://open.douyin.com/api/luna/v1/platform/search/",
+            "query": {
+              "aid": "765213",
+              "app_id": "765213",
+              "app_name": "byte_autoservice_lite",
+              "version_code": "100010",
+              "version_name": "1.0.10",
+              "channel": "bydSong",
+              "sdk_aid": "753999",
+              "caller_name": "luna_open_sdk",
+              "sdk_version_code": "100000100",
+              "sdk_version_name": "0.0.1",
+              "sdk_channel": "Test",
+              "vehicle_type": "BYD",
+              "device_brand": "BYD",
+              "device_type": "BYD",
+              "device_platform": "android",
+              "resolution": "1920x1080",
+              "os_version": "13",
+              "ac": "wifi",
+              "device_id": "1234567890123456789",
+              "did": "1234567890123456789",
+              "iid": "1234567890123456789",
+              "vehicle_id": "qishui-1234567890123456789",
+              "_timestamp": "{now}",
+              "_nonce": "{nonce}"
+            },
+            "bodyEncoding": "json",
+            "body": {
+              "q": "{keyword}",
+              "cursor": "{offset}",
+              "search_id": "koyze",
+              "from_search_id": "koyze",
+              "search_method": "input",
+              "search_type": "track",
+              "search_scene": "normal",
+              "scene_name": "search",
+              "ab_param": "",
+              "last_viewed_media": {},
+              "common_params": {}
+            },
+            "headers": {
+              "access-token": "{clientToken}",
+              "content-type": "application/json"
+            },
+            "responseType": "json",
+            "timeoutSeconds": 15,
+            "response": {
+              "listPath": "data.result_groups[].data[].entity.track",
+              "fields": {
+                "id": "base_info.id",
+                "name": "base_info.name",
+                "singer": "related_info.artist_links[].name",
+                "album": "related_info.album_link.name",
+                "duration": "base_info.duration_ms",
+                "artwork": "display_info.cover_url.uri"
+              },
+              "durationUnit": "milliseconds",
+              "artworkTemplate": "https://p3-luna.douyinpic.com/img/{artwork}~tplv-b829550vbb-resize:500:500.jpg",
+              "notes": [
+                "真实响应在 data.result_groups[].data[].entity.track；每批 20 条。",
+                "duration_ms 是毫秒。",
+                "封面在 display_info.cover_url.uri，模板前缀与网页端一致。"
+              ]
+            }
+          }
+        },
+        {
+          "id": "songListSearch",
+          "label": "搜索歌单",
+          "description": "汽水网页端歌单搜索，接口稳定，可作为歌曲搜索之外的补充入口。",
+          "method": "GET",
+          "url": "https://api.qishui.com/luna/search/playlist",
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36"
+          },
+          "query": {
+            "q": "{keyword}",
+            "cursor": "{offset}",
+            "count": "20",
+            "aid": "386088",
+            "device_platform": "web"
+          },
+          "responseType": "json",
+          "timeoutSeconds": 15,
+          "response": {
+            "listPath": "result_groups[].data[].entity.playlist",
+            "fields": {
+              "id": "id",
+              "name": "title",
+              "singer": "owner.nickname",
+              "album": "title",
+              "artwork": "url_cover.uri"
+            },
+            "artworkTemplate": "https://p3-luna.douyinpic.com/img/{artwork}~tplv-b829550vbb-resize:500:500.jpg",
+            "notes": [
+              "歌单条目的封面在 url_cover.uri，与歌曲的 display_info.cover_url.uri 不同。"
+            ]
+          }
+        },
+        {
+          "id": "rankSongs",
+          "label": "榜单歌曲",
+          "description": "汽水官方榜单，稳定返回完整歌曲字段。",
+          "method": "GET",
+          "url": "https://api.qishui.com/luna/charts/{id}",
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36"
+          },
+          "query": {
+            "aid": "386088",
+            "device_platform": "web"
+          },
+          "responseType": "json",
+          "timeoutSeconds": 15,
+          "response": {
+            "listPath": "chart.track_ranks[].track",
+            "fields": {
+              "id": "id",
+              "name": "name",
+              "singer": "artists[].name",
+              "album": "album.name",
+              "duration": "duration",
+              "artwork": "album.url_cover.uri"
+            },
+            "durationUnit": "milliseconds",
+            "artworkTemplate": "https://p3-luna.douyinpic.com/img/{artwork}~tplv-b829550vbb-resize:500:500.jpg",
+            "notes": [
+              "官方榜单 id：热歌榜 7036274230471712007、新歌榜 7060812597884869927、欧美榜 7061475546400005410、音乐人歌曲榜 7415959718721494311。",
+              "每次返回 50 首，字段结构与网页端歌曲一致。"
+            ]
+          }
+        },
+        {
+          "id": "lyric",
+          "label": "歌词",
+          "description": "汽水 H5 SEO 曲目接口，按 track_id 返回 KRC 逐字歌词；不需要登录或签名。",
+          "method": "GET",
+          "url": "https://beta-luna.douyin.com/luna/h5/seo_track",
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36"
+          },
+          "query": {
+            "track_id": "{id}",
+            "aid": "386088",
+            "device_platform": "web"
+          },
+          "responseType": "json",
+          "timeoutSeconds": 15,
+          "response": {
+            "fields": {
+              "lyric": "lyric.content"
+            },
+            "notes": [
+              "lyric.type 为 krc：每行 `[起始毫秒,时长]<字偏移,字时长,0>字`，字偏移相对行首；客户端解析器已按 KRC 处理。",
+              "纯音乐或版权受限曲目可能没有 lyric.content，此时会回退到跨平台歌词匹配。",
+              "同一响应还带 track_player 播放信息，但播放地址仍由音源脚本解析，本配置不使用该字段。"
+            ]
+          }
+        },
+        {
+          "id": "playlistDetail",
+          "label": "歌单详情",
+          "description": "按歌单 id 取歌单名与曲目；公开歌单无需登录，单次 count=50 足够覆盖当前接口上限。",
+          "method": "POST",
+          "url": "https://beta-luna.douyin.com/luna/playlist/detail",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "bodyEncoding": "json",
+          "body": {
+            "playlist_id": "{playlistId}",
+            "count": "{limit}",
+            "cursor": "{cursor}"
+          },
+          "responseType": "json",
+          "timeoutSeconds": 15,
+          "response": {
+            "listPath": "media_resources[].entity.track_wrapper.track",
+            "fields": {
+              "id": "id",
+              "name": "name",
+              "singer": "artists[].name",
+              "album": "album.name",
+              "duration": "duration",
+              "artwork": "album.url_cover.uri",
+              "songmid": "id"
+            },
+            "durationUnit": "milliseconds",
+            "artworkTemplate": "https://p3-luna.douyinpic.com/img/{artwork}~tplv-b829550vbb-resize:500:500.jpg",
+            "notes": [
+              "歌单名在 playlist.title；曲目在 media_resources[].entity.track_wrapper.track。",
+              "count=50 时当前接口会返回完整公开歌单并不再分页；会员或版权受限曲目可能只返回试听元数据。",
+              "歌单不存在时接口仍回 200，错误放在 status_info.status_msg（如 ERR_RESOURCE_NOT_FOUND），成功时该字段缺失；声明 failure 后运行时会把这种情况当失败抛出，而不是返回空歌单。"
+            ],
+            "failure": {
+              "code": "status_info.status_msg"
+            }
+          }
+        }
+      ],
+      "playlist": {
+        "links": [
+          {
+            "hosts": [
+              "music.douyin.com",
+              "qishui.com",
+              "douyin.com"
+            ],
+            "idPatterns": [
+              "[?&]playlist_id=(\\d+)",
+              "[?&]list=(\\d+)",
+              "\\/(?:playlist|list)\\/(\\d+)"
+            ]
+          },
+          {
+            "hosts": [],
+            "idPatterns": [
+              "^(\\d{10,})$"
+            ]
+          }
+        ],
+        "detail": "playlistDetail",
+        "name": "playlist.title",
+        "paging": {
+          "pageParam": "cursor",
+          "sizeParam": "count",
+          "pageSize": 50,
+          "startPage": 0,
+          "maxPages": 1
+        }
+      }
+    }
+  ]
+}
