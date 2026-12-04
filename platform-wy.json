@@ -1,0 +1,307 @@
+{
+  "format": "koyze-platform-api/1",
+  "platform": {
+    "platform": "wy",
+    "name": "网易云音乐",
+    "shortName": "网易",
+    "baseUrl": "https://interface.music.163.com",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "referer": "https://music.163.com/",
+    "headers": {
+      "Origin": "https://music.163.com",
+      "Referer": "https://music.163.com/",
+      "Accept": "*/*",
+      "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+      "Connection": "keep-alive"
+    },
+    "notes": [
+      "搜索、歌单详情、榜单均使用 music.163.com 的公开明文接口，可直接导入。",
+      "榜单目录取 /api/toplist，榜单歌曲复用 /api/playlist/detail（榜单 id 即歌单 id）。",
+      "歌词、评论、相似歌曲等接口依赖 eapi/weapi 加密，未包含在此配置中。"
+    ],
+    "playlist": {
+      "links": [
+        {
+          "hosts": [
+            "music.163.com",
+            "163.com"
+          ],
+          "idPatterns": [
+            "[?&]id=(\\d+)",
+            "playlist/(\\d+)",
+            "[?&]list=(\\d+)"
+          ]
+        },
+        {
+          "hosts": [
+            "163cn.tv"
+          ],
+          "idPatterns": [
+            "[?&]id=(\\d+)",
+            "(\\d{5,})"
+          ],
+          "followRedirect": true
+        }
+      ],
+      "detail": "playlistDetail",
+      "name": "playlist.name",
+      "trackIds": "playlist.trackIds[].id",
+      "batch": {
+        "call": "playlistTracks",
+        "size": 100,
+        "concurrency": 3,
+        "idsParam": "c",
+        "encode": "json",
+        "itemTemplate": {
+          "id": "{id}",
+          "v": 0
+        }
+      }
+    },
+    "artwork": {
+      "hosts": [
+        "126.net",
+        "music.163.com"
+      ],
+      "upgrades": [
+        {
+          "pattern": "(\\?.*)?$",
+          "replace": "?param=1000y1000"
+        }
+      ],
+      "fallbacks": [
+        {
+          "pattern": "(\\?.*)?$",
+          "replace": "?param=500y500"
+        },
+        {
+          "pattern": "\\?.*$",
+          "replace": ""
+        }
+      ]
+    },
+    "calls": [
+      {
+        "id": "search",
+        "label": "搜索歌曲",
+        "description": "公开明文搜索接口，按关键词返回歌曲。",
+        "method": "GET",
+        "url": "https://music.163.com/api/search/get/web",
+        "query": {
+          "s": "{keyword}",
+          "type": "1",
+          "offset": "{offset}",
+          "total": "true",
+          "limit": "{limit}"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "result.songs",
+          "fields": {
+            "id": "id",
+            "name": "name",
+            "singer": "artists[].name",
+            "album": "album.name",
+            "duration": "duration",
+            "songmid": "id"
+          },
+          "durationUnit": "milliseconds",
+          "notes": [
+            "duration 单位是毫秒。",
+            "搜索结果没有可用封面字段（只有 album.picId 数字，拼地址要算 hash）；缺封面时运行时调 songDetail 用 al.picUrl 补一张，列表页先用占位图。"
+          ]
+        },
+        "timeoutSeconds": 10
+      },
+      {
+        "id": "rankCategories",
+        "label": "榜单分类",
+        "description": "取官方榜单目录（约 60 个），返回 id、名称与封面。",
+        "method": "GET",
+        "url": "https://music.163.com/api/toplist",
+        "headers": {
+          "Referer": "https://music.163.com/"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "list",
+          "fields": {
+            "id": "id",
+            "name": "name",
+            "artwork": "coverImgUrl"
+          },
+          "durationUnit": "seconds",
+          "notes": [
+            "榜单 id 就是对应歌单 id，取歌曲可以复用歌单详情接口。",
+            "目录里混有「小天才热歌榜」这类合作榜，数量随运营变化。"
+          ]
+        },
+        "timeoutSeconds": 12
+      },
+      {
+        "id": "rankSongs",
+        "label": "榜单歌曲",
+        "description": "榜单即歌单：按榜单 id 取 playlist.detail，一次返回完整 tracks。",
+        "method": "POST",
+        "url": "https://music.163.com/api/playlist/detail",
+        "body": {
+          "id": "{rankId}"
+        },
+        "headers": {
+          "Origin": "https://music.163.com",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "bodyEncoding": "form",
+        "responseType": "json",
+        "response": {
+          "listPath": "result.tracks",
+          "fields": {
+            "id": "id",
+            "name": "name",
+            "singer": "artists[].name",
+            "album": "album.name",
+            "duration": "duration",
+            "artwork": "album.picUrl",
+            "songmid": "id"
+          },
+          "durationUnit": "milliseconds",
+          "notes": [
+            "result.tracks 直接给完整曲目，不需要再按 trackIds 二次查询。",
+            "这里是老版明文 api，字段是 artists/album/duration（不是新版 ar/al/dt）。",
+            "一次返回 200 首以内全部曲目，翻页由运行时截取。"
+          ]
+        },
+        "timeoutSeconds": 15
+      },
+      {
+        "id": "playlistDetail",
+        "label": "歌单详情",
+        "description": "取歌单名与完整 trackIds；这一步是明文接口，不走 eapi。",
+        "method": "POST",
+        "url": "https://music.163.com/api/v6/playlist/detail",
+        "body": {
+          "id": "{playlistId}"
+        },
+        "headers": {
+          "Origin": "https://music.163.com",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "bodyEncoding": "form",
+        "responseType": "json",
+        "response": {
+          "listPath": "playlist.trackIds",
+          "fields": {
+            "id": "id"
+          },
+          "durationUnit": "seconds",
+          "notes": [
+            "tracks 只回前若干首，完整顺序必须读 trackIds。",
+            "这条走 music.163.com 的明文 api（不是 weapi），导入配置才能用。",
+            "失败时仍是 HTTP 200，但 code=404（歌单/资源不存在）且 msg 给出原因；成功时 code=200。声明 failure 让这种情况报错而不是空列表。"
+          ],
+          "failure": {
+            "code": "code",
+            "codes": [
+              "404",
+              "-460",
+              "400"
+            ]
+          }
+        },
+        "timeoutSeconds": 12
+      },
+      {
+        "id": "playlistTracks",
+        "label": "歌单曲目详情",
+        "description": "用一批 trackId 换歌曲详情，明文接口。",
+        "method": "POST",
+        "url": "https://interface3.music.163.com/api/v3/song/detail",
+        "body": {
+          "c": "{c}"
+        },
+        "headers": {
+          "Origin": "https://music.163.com",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "bodyEncoding": "form",
+        "responseType": "json",
+        "response": {
+          "listPath": "songs",
+          "fields": {
+            "id": "id",
+            "name": "name",
+            "singer": "ar[].name",
+            "album": "al.name",
+            "duration": "dt",
+            "artwork": "al.picUrl",
+            "songmid": "id"
+          },
+          "durationUnit": "milliseconds",
+          "notes": [
+            "c 是 [{\"id\":101,\"v\":0}] 形式的 JSON 字符串，单批上限 100 首。"
+          ]
+        },
+        "timeoutSeconds": 15
+      },
+      {
+        "id": "songDetail",
+        "label": "歌曲详情",
+        "description": "按歌曲 id 批量取详情；搜索接口只给 picId，拼不出封面地址，封面要从这里取。",
+        "method": "GET",
+        "url": "https://music.163.com/api/v3/song/detail",
+        "query": {
+          "c": "[{\"id\":{id}}]"
+        },
+        "headers": {
+          "Referer": "https://music.163.com/"
+        },
+        "responseType": "json",
+        "timeoutSeconds": 10,
+        "response": {
+          "listPath": "songs[]",
+          "fields": {
+            "id": "id",
+            "name": "name",
+            "singer": "ar[].name",
+            "album": "al.name",
+            "duration": "dt",
+            "artwork": "al.picUrl",
+            "songmid": "id"
+          },
+          "durationUnit": "milliseconds",
+          "notes": [
+            "c 是 JSON 数组，URL 编码后形如 %5B%7B%22id%22%3A123%7D%5D。",
+            "新版字段是 ar/al/dt（不是旧版的 artists/album/duration）。",
+            "al.picUrl 是可直接使用的封面地址，搜索接口没有这个字段。",
+            "这里只用作封面兜底：运行时先看歌曲本身有没有封面，缺了才调这条。"
+          ]
+        }
+      },
+      {
+        "id": "lyric",
+        "label": "歌词",
+        "description": "明文歌词接口，按歌曲 id 取 LRC 与翻译。",
+        "method": "GET",
+        "url": "https://music.163.com/api/song/lyric",
+        "query": {
+          "id": "{id}",
+          "lv": "1",
+          "kv": "1",
+          "tv": "-1"
+        },
+        "responseType": "json",
+        "response": {
+          "fields": {
+            "lyric": "lrc.lyric",
+            "translation": "tlyric.lyric"
+          },
+          "durationUnit": "seconds",
+          "notes": [
+            "lrc.lyric 是 LRC 文本，tlyric.lyric 是翻译，可能为空。"
+          ]
+        },
+        "timeoutSeconds": 10
+      }
+    ]
+  }
+}

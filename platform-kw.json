@@ -1,0 +1,363 @@
+{
+  "format": "koyze-platform-api/1",
+  "platform": {
+    "platform": "kw",
+    "name": "酷我音乐",
+    "shortName": "酷我",
+    "baseUrl": "https://search.kuwo.cn",
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "referer": "https://www.kuwo.cn/",
+    "headers": {
+      "Cookie": "kw_token="
+    },
+    "notes": [
+      "搜索、专辑、歌单搜索共用一个 /r.s 接口，靠 st / ft 参数区分。",
+      "榜单走 kbangserver.kuwo.cn 的 ksong.s，明文 JSON，免登录。",
+      "歌词走 m.kuwo.cn/newh5/singles/songinfoandlrc，需要 httpsStatus=1；该接口偶发限流。"
+    ],
+    "playlist": {
+      "links": [
+        {
+          "hosts": [
+            "kuwo.cn"
+          ],
+          "idPatterns": [
+            "[?&]id=(\\d+)",
+            "playlist/(\\d+)",
+            "pid=(\\d+)",
+            "detail/(\\d+)"
+          ]
+        }
+      ],
+      "detail": "songListDetail",
+      "name": "title || info.name",
+      "paging": {
+        "pageParam": "pn",
+        "sizeParam": "rn",
+        "pageSize": 1000,
+        "startPage": 0,
+        "maxPages": 1
+      }
+    },
+    "artwork": {
+      "hosts": [
+        "kuwo.cn",
+        "kwcdn.kuwo.cn"
+      ],
+      "upgrades": [
+        {
+          "pattern": "^https?://img1\\.kwcdn\\.kuwo\\.cn/",
+          "replace": "https://img1.kuwo.cn/"
+        },
+        {
+          "pattern": "/120/",
+          "replace": "/500/"
+        }
+      ],
+      "fallbacks": [
+        {
+          "pattern": "/500/",
+          "replace": "/300/"
+        },
+        {
+          "pattern": "/500/",
+          "replace": "/120/"
+        }
+      ]
+    },
+    "calls": [
+      {
+        "id": "search",
+        "label": "搜索",
+        "description": "按关键词搜索歌曲。",
+        "method": "GET",
+        "url": "https://search.kuwo.cn/r.s",
+        "query": {
+          "client": "kt",
+          "all": "{keyword}",
+          "pn": "{pageIndex}",
+          "rn": "{limit}",
+          "uid": "794762570",
+          "ver": "kwplayer_ar_9.2.2.1",
+          "vipver": "1",
+          "show_copyright_off": "1",
+          "newver": "1",
+          "ft": "music",
+          "cluster": "0",
+          "strategy": "2012",
+          "encoding": "utf8",
+          "rformat": "json",
+          "vermerge": "1",
+          "mobi": "1",
+          "issubtitle": "1"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "abslist",
+          "fields": {
+            "id": "MUSICRID",
+            "name": "SONGNAME",
+            "singer": "ARTIST",
+            "album": "ALBUM",
+            "duration": "DURATION",
+            "artwork": "web_albumpic_short",
+            "songmid": "MUSICRID"
+          },
+          "durationUnit": "seconds",
+          "notes": [
+            "MUSICRID 形如 MUSIC_12345，取数字部分作 songmid。",
+            "榜单接口返回小写字段（rid/id/name/artist/duration），解析要兼容两种大小写。",
+            "rn 有隐藏上限：传 100 及以上反而只返回 10 首。",
+            "web_albumpic_short 是相对路径（120/75/54/xxx.jpg），必须用 artworkTemplate 补上 img1.kuwo.cn/star/albumcover 前缀，否则解析不出可用地址。"
+          ],
+          "artworkTemplate": "https://img1.kuwo.cn/star/albumcover/{artwork}"
+        },
+        "timeoutSeconds": 10
+      },
+      {
+        "id": "album",
+        "label": "专辑曲目",
+        "description": "按专辑 id 取曲目，固定每页 50 首翻页。",
+        "method": "GET",
+        "url": "https://search.kuwo.cn/r.s",
+        "query": {
+          "st": "albuminfo",
+          "albumid": "{albumId}",
+          "encoding": "utf8",
+          "rformat": "json",
+          "client": "kt",
+          "pn": "{pageIndex}",
+          "rn": "50",
+          "vipver": "1",
+          "mobi": "1",
+          "show_copyright_off": "1",
+          "newver": "1"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "abslist",
+          "fields": {
+            "id": "MUSICRID",
+            "name": "SONGNAME",
+            "singer": "ARTIST",
+            "album": "ALBUM",
+            "duration": "DURATION",
+            "artwork": "web_albumpic_short",
+            "songmid": "MUSICRID"
+          },
+          "durationUnit": "seconds",
+          "notes": [
+            "短页或整页重复说明已经到底。",
+            "web_albumpic_short 是相对路径（120/75/54/xxx.jpg），必须用 artworkTemplate 补上 img1.kuwo.cn/star/albumcover 前缀，否则解析不出可用地址。"
+          ],
+          "artworkTemplate": "https://img1.kuwo.cn/star/albumcover/{artwork}"
+        },
+        "timeoutSeconds": 10
+      },
+      {
+        "id": "artwork",
+        "label": "封面",
+        "description": "按 rid 取 500px 封面地址。",
+        "method": "GET",
+        "url": "https://artistpicserver.kuwo.cn/pic.web",
+        "query": {
+          "corp": "kuwo",
+          "type": "rid_pic",
+          "pictype": "500",
+          "size": "500",
+          "rid": "{songId}"
+        },
+        "responseType": "text",
+        "response": {
+          "durationUnit": "seconds",
+          "notes": [
+            "响应体直接就是图片地址，不是 JSON。"
+          ]
+        },
+        "timeoutSeconds": 5
+      },
+      {
+        "id": "rankSongs",
+        "label": "榜单歌曲",
+        "description": "按榜单 id 取歌曲，支持翻页。",
+        "method": "GET",
+        "url": "https://kbangserver.kuwo.cn/ksong.s",
+        "query": {
+          "from": "pc",
+          "fmt": "json",
+          "pn": "{pageIndex}",
+          "rn": "{limit}",
+          "type": "bang",
+          "data": "content",
+          "id": "{rankId}",
+          "show_copyright_off": "1"
+        },
+        "headers": {
+          "User-Agent": "kwplayer_ar_9.2.2.1",
+          "Referer": "https://www.kuwo.cn/"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "musiclist",
+          "fields": {
+            "id": "id",
+            "name": "name",
+            "singer": "artist",
+            "album": "album",
+            "albumId": "albumid",
+            "duration": "song_duration",
+            "songmid": "id"
+          },
+          "durationUnit": "seconds",
+          "notes": [
+            "song_duration 才是秒数；duration 字段是「当前排名第几首」之类的序号，拿来当时长会显示成 0:01。",
+            "id 是纯数字，播放时音源脚本需要 MUSIC_ 前缀，运行时按平台规则补。",
+            "pn 从 0 开始，rn 上限约 300。",
+            "榜单曲目不带封面字段：kbangserver 只给 id/name/artist/albumid，封面路径里的 s4s55/27 是哈希分段，无法由 id 推导，逐曲再查详情会把并发打爆。榜单页这几首显示占位图；播放时走平台级 artwork 规则能升级的只有本身带地址的封面，因此酷我榜单不做单曲补图。"
+          ]
+        },
+        "timeoutSeconds": 12
+      },
+      {
+        "id": "songListSearch",
+        "label": "歌单搜索",
+        "description": "按关键词搜索歌单。",
+        "method": "GET",
+        "url": "https://search.kuwo.cn/r.s",
+        "query": {
+          "client": "kt",
+          "all": "{keyword}",
+          "pn": "{pageIndex}",
+          "rn": "{limit}",
+          "ft": "songlist",
+          "cluster": "0",
+          "strategy": "2012",
+          "encoding": "utf8",
+          "rformat": "json",
+          "vermerge": "1",
+          "mobi": "1"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "abslist",
+          "fields": {
+            "id": "playlistid",
+            "name": "name",
+            "singer": "nickname",
+            "artwork": "pic"
+          },
+          "durationUnit": "seconds"
+        },
+        "timeoutSeconds": 10
+      },
+      {
+        "id": "songListDetail",
+        "label": "歌单详情",
+        "description": "按歌单 id 取歌曲。",
+        "method": "GET",
+        "url": "https://nplserver.kuwo.cn/pl.svc",
+        "query": {
+          "op": "getlistinfo",
+          "pid": "{songListId}",
+          "pn": "{pageIndex}",
+          "rn": "{limit}",
+          "encode": "utf8",
+          "keyset": "pl2012",
+          "identity": "kuwo",
+          "pcjson": "1",
+          "vipver": "1"
+        },
+        "headers": {
+          "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36",
+          "Referer": "https://www.kuwo.cn/"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "musiclist",
+          "fields": {
+            "id": "id || MUSICRID",
+            "songmid": "id || MUSICRID",
+            "name": "name || SONGNAME",
+            "singer": "artist || ARTIST",
+            "album": "album || ALBUM",
+            "duration": "duration || DURATION",
+            "artwork": "albumpic || web_albumpic_short"
+          },
+          "durationUnit": "seconds",
+          "notes": [
+            "歌单名在根节点的 title 或 info.name。",
+            "必须显式带 vipver（0 或 1 均可）：缺这个参数服务端返回 musiclist: [] 且 state 正常，是静默失败而不是报错。",
+            "pcjson=1 下曲目是新一代字段名（id/name/artist/album/duration/albumpic），老版 MUSICRID/SONGNAME/ARTIST/ALBUM/web_albumpic_short 已经不下发，字段映射用 || 同时兼容两代。"
+          ]
+        },
+        "timeoutSeconds": 10
+      },
+      {
+        "id": "lyric",
+        "label": "歌词",
+        "description": "H5 歌词接口：按音乐 id 返回逐行数组，时间单位是秒，文本在 lineLyric。",
+        "method": "GET",
+        "url": "https://m.kuwo.cn/newh5/singles/songinfoandlrc",
+        "query": {
+          "musicId": "{songmid|digits}",
+          "httpsStatus": "1"
+        },
+        "headers": {
+          "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+          "Referer": "https://www.kuwo.cn/"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.lrclist",
+          "lyricLines": {
+            "path": "data.lrclist",
+            "time": "time",
+            "text": "lineLyric",
+            "timeUnit": "seconds"
+          },
+          "durationUnit": "seconds",
+          "notes": [
+            "必须带 httpsStatus=1，少了会返回 status=301「音乐查询失败」。",
+            "歌单/搜索返回的 id 形如 MUSIC_118990，歌词接口只吃纯数字，所以用 {songmid|digits} 取数字部分。",
+            "时间字段是字符串形式的秒（如 \"4.41\"），由运行时折算成 [mm:ss.xx]。"
+          ]
+        },
+        "timeoutSeconds": 10
+      }
+    ],
+    "leaderboards": [
+      {
+        "id": "16",
+        "name": "酷我热歌榜"
+      },
+      {
+        "id": "93",
+        "name": "酷我飙升榜"
+      },
+      {
+        "id": "17",
+        "name": "酷我新歌榜"
+      },
+      {
+        "id": "22",
+        "name": "酷我欧美榜"
+      },
+      {
+        "id": "23",
+        "name": "酷我日韩榜"
+      },
+      {
+        "id": "26",
+        "name": "酷我经典榜"
+      },
+      {
+        "id": "27",
+        "name": "中国TOP排行榜"
+      },
+      {
+        "id": "25",
+        "name": "钱柜KTV榜"
+      }
+    ]
+  }
+}

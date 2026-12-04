@@ -47,7 +47,17 @@ https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/qdy/la
 
 ## Koyze 平台配置
 
-`platforms-five-bundle.json`：Koyze 的五平台接口配置包（QQ音乐 / 酷我音乐 / 网易云 / 酷狗 / 汽水），格式 `koyze-platform-api/1`，可直接在应用内「导入平台」按链接或文件载入。
+每个平台一份 `platform-<id>.json`，格式 `koyze-platform-api/1`。可在应用内「平台 → 导入」按链接/文件载入，也可在对应平台的「换 API」里只导入那一家。
+
+| 平台 | 原始链接 | 加速链接 |
+| --- | --- | --- |
+| QQ音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-tx.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-tx.json |
+| 酷我音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-kw.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-kw.json |
+| 网易云音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-wy.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-wy.json |
+| 酷狗音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-kg.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-kg.json |
+| 汽水音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-qishui.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-qishui.json |
+
+五平台合并包（一次导入全部）
 
 原始链接
 https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platforms-five-bundle.json

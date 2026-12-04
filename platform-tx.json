@@ -1,0 +1,379 @@
+{
+  "format": "koyze-platform-api/1",
+  "platform": {
+    "platform": "tx",
+    "name": "QQ音乐",
+    "shortName": "QQ",
+    "baseUrl": "https://c.y.qq.com",
+    "userAgent": "QQMusic 14090508(android 12)",
+    "referer": "https://y.qq.com/",
+    "notes": [
+      "搜索、联想、专辑、旧版歌词走 c.y.qq.com 的 fcgi 接口。",
+      "歌曲详情、榜单、歌单走 u.y.qq.com 的 musicu.fcg，请求体是嵌套 JSON。",
+      "榜单目录 GetAll 与榜单歌曲 GetDetail 的 topid 必须是 JSON 数字，配置里写 {rankId|int}。"
+    ],
+    "playlist": {
+      "links": [
+        {
+          "hosts": [
+            "y.qq.com"
+          ],
+          "idPatterns": [
+            "[?&]id=(\\d+)",
+            "playlist/(\\d+)",
+            "songList/(\\d+)",
+            "taoge/(\\d+)",
+            "/(\\d{5,})"
+          ]
+        }
+      ],
+      "detail": "playlistDetail",
+      "name": "cdlist[0].dissname"
+    },
+    "artwork": {
+      "hosts": [
+        "gtimg.cn",
+        "ggtimg.cn",
+        "imgcache.qq.com"
+      ],
+      "upgrades": [
+        {
+          "pattern": "T00([12])R(?:300x300|500x500)",
+          "replace": "T00$1R1000x1000"
+        }
+      ],
+      "fallbacks": [
+        {
+          "pattern": "R(?:1000x1000|800x800)",
+          "replace": "R500x500"
+        }
+      ]
+    },
+    "calls": [
+      {
+        "id": "search",
+        "label": "搜索",
+        "description": "按关键词搜索歌曲。",
+        "method": "GET",
+        "url": "https://c.y.qq.com/soso/fcgi-bin/search_for_qq_cp",
+        "query": {
+          "w": "{keyword}",
+          "format": "json",
+          "p": "{page}",
+          "n": "{limit}",
+          "cr": "1",
+          "aggr": "1",
+          "lossless": "1",
+          "platform": "h5",
+          "g_tk": "5381"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.song.list",
+          "fields": {
+            "id": "songmid",
+            "name": "songname",
+            "singer": "singer[].name",
+            "album": "albumname",
+            "duration": "interval",
+            "artwork": "albummid",
+            "songmid": "songmid"
+          },
+          "durationUnit": "seconds",
+          "notes": [
+            "响应可能是 JSONP 文本，解析前先剥回调外壳。",
+            "albummid 为「空」时不出封面。",
+            "interval 单位是秒。"
+          ],
+          "artworkTemplate": "https://y.gtimg.cn/music/photo_new/T002R300x300M000{artwork}.jpg"
+        },
+        "timeoutSeconds": 10
+      },
+      {
+        "id": "suggestions",
+        "label": "搜索联想",
+        "description": "首页搜索框的联想词，按歌曲、歌手、专辑分组。",
+        "method": "GET",
+        "url": "https://c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg",
+        "query": {
+          "is_xml": "0",
+          "key": "{keyword}",
+          "format": "json",
+          "platform": "yqq",
+          "needNewCode": "0"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.order",
+          "durationUnit": "seconds",
+          "notes": [
+            "按 data.order 的顺序遍历分组，取各组 itemlist[].name，最多 8 条。"
+          ]
+        },
+        "timeoutSeconds": 5
+      },
+      {
+        "id": "album",
+        "label": "专辑曲目",
+        "description": "按 albummid 取整张专辑的曲目。",
+        "method": "GET",
+        "url": "https://c.y.qq.com/v8/fcg-bin/fcg_v8_album_info_cp.fcg",
+        "query": {
+          "albummid": "{albumId}",
+          "format": "json",
+          "platform": "h5"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.list",
+          "fields": {
+            "id": "songmid",
+            "name": "songname",
+            "singer": "singer[].name",
+            "album": "albumname",
+            "duration": "interval",
+            "artwork": "albummid",
+            "songmid": "songmid"
+          },
+          "durationUnit": "seconds",
+          "notes": [
+            "data.aDate / data.name 是发行时间与专辑名，要补进 meta。",
+            "失败时仍是 HTTP 200，code=10（歌单不存在/无权限）；成功时 code=0。",
+            "失败时仍是 HTTP 200，code=10（歌单/专辑不存在或无权限）；成功时 code=0。"
+          ],
+          "failure": {
+            "code": "code",
+            "codes": [
+              "10"
+            ]
+          }
+        },
+        "timeoutSeconds": 10
+      },
+      {
+        "id": "songDetail",
+        "label": "歌曲详情",
+        "description": "用 songmid 换数字 songID，QRC 歌词接口只认数字 ID。",
+        "method": "POST",
+        "url": "https://u.y.qq.com/cgi-bin/musicu.fcg",
+        "body": {
+          "comm": {
+            "ct": "19",
+            "cv": "1859",
+            "uin": "0"
+          },
+          "req": {
+            "module": "music.pf_song_detail_svr",
+            "method": "get_song_detail_yqq",
+            "param": {
+              "song_type": 0,
+              "song_mid": "{songmid}"
+            }
+          }
+        },
+        "headers": {
+          "Content-Type": "application/json",
+          "User-Agent": "Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1; WOW64; Trident/5.0)"
+        },
+        "bodyEncoding": "json",
+        "responseType": "json",
+        "response": {
+          "listPath": "req.data.track_info",
+          "fields": {
+            "id": "id"
+          },
+          "durationUnit": "seconds",
+          "failure": {
+            "code": "req.code",
+            "codes": [
+              "400",
+              "10"
+            ]
+          },
+          "notes": [
+            "失败时仍是 HTTP 200，code=10（歌单不存在/无权限）；成功时 code=0。",
+            "失败时 HTTP 200 且根 code=0，错误码在 req.code=400；成功时 req.code 缺失或非 400。"
+          ]
+        },
+        "timeoutSeconds": 10
+      },
+      {
+        "id": "lyric",
+        "label": "歌词",
+        "description": "旧版明文歌词接口：按 songmid 直接取 LRC 明文。QRC 逐字歌词需要专用解密，配置层不做。",
+        "method": "GET",
+        "url": "https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg",
+        "query": {
+          "songmid": "{songmid}",
+          "format": "json",
+          "nobase64": "1",
+          "g_tk": "5381",
+          "platform": "h5"
+        },
+        "headers": {
+          "Referer": "https://y.qq.com/"
+        },
+        "responseType": "json",
+        "response": {
+          "fields": {
+            "lyric": "lyric"
+          },
+          "durationUnit": "seconds",
+          "notes": [
+            "nobase64=1 让接口直接在 lyric 字段返回明文 LRC。"
+          ]
+        },
+        "timeoutSeconds": 10
+      },
+      {
+        "id": "rankCategories",
+        "label": "榜单分类",
+        "description": "取全部榜单目录（巅峰榜/地区榜/特色榜/全球榜四组），返回扁平列表。",
+        "method": "POST",
+        "url": "https://u.y.qq.com/cgi-bin/musicu.fcg",
+        "body": {
+          "toplist": {
+            "module": "musicToplist.ToplistInfoServer",
+            "method": "GetAll",
+            "param": {}
+          },
+          "comm": {
+            "uin": 0,
+            "format": "json",
+            "ct": 24,
+            "cv": 0
+          }
+        },
+        "headers": {
+          "Content-Type": "application/json",
+          "Referer": "https://y.qq.com/",
+          "User-Agent": "Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1; WOW64; Trident/5.0)"
+        },
+        "bodyEncoding": "json",
+        "responseType": "json",
+        "response": {
+          "listPath": "toplist.data.group[].toplist",
+          "fields": {
+            "id": "topId",
+            "name": "title",
+            "artwork": "frontPicUrl || mbFrontPicUrl"
+          },
+          "durationUnit": "seconds",
+          "notes": [
+            "响应按 group[] 分组，listPath 里的 group[].toplist 会把四组摊平成一份列表。",
+            "topId 是数字，往下取歌曲时要用 {rankId|int}，写成字符串会返回空列表。",
+            "frontPicUrl 用 http，运行时统一升到 https。"
+          ]
+        },
+        "timeoutSeconds": 12
+      },
+      {
+        "id": "rankSongs",
+        "label": "榜单歌曲",
+        "description": "按榜单 topid 取歌曲，桌面版接口。",
+        "method": "POST",
+        "url": "https://u.y.qq.com/cgi-bin/musicu.fcg",
+        "body": {
+          "toplist": {
+            "module": "musicToplist.ToplistInfoServer",
+            "method": "GetDetail",
+            "param": {
+              "topid": "{rankId|int}",
+              "num": "{limit}",
+              "period": ""
+            }
+          },
+          "comm": {
+            "uin": 0,
+            "format": "json",
+            "ct": 20,
+            "cv": 1859
+          }
+        },
+        "headers": {
+          "Content-Type": "application/json",
+          "User-Agent": "Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1; WOW64; Trident/5.0)"
+        },
+        "bodyEncoding": "json",
+        "responseType": "json",
+        "response": {
+          "listPath": "toplist.data.songInfoList",
+          "fields": {
+            "id": "mid",
+            "name": "title",
+            "singer": "singer[].name",
+            "album": "album.name",
+            "duration": "interval",
+            "artwork": "album.mid",
+            "songmid": "mid"
+          },
+          "durationUnit": "seconds",
+          "notes": [
+            "响应可能是 JSONP 文本。",
+            "songmid 必须用 mid；file.media_mid 是文件 ID，写进 hash 会解析出无效地址。",
+            "topid 是 JSON 数字：配置里写 {rankId|int}，传字符串会被服务端当成「无此榜单」返回空列表而不是报错。",
+            "album.mid 是裸专辑 id，用 artworkTemplate 拼封面；T002R500x500M000 是 QQ 封面固定格式。",
+            "album.mid 是裸专辑 id，必须用 artworkTemplate 拼成 https://y.gtimg.cn/music/photo_new/T002R500x500M000<albummid>.jpg；少了 .jpg 后缀会 404。平台级 upgrades 再把 500x500 提到 1000x1000。"
+          ],
+          "artworkTemplate": "https://y.gtimg.cn/music/photo_new/T002R500x500M000{artwork}.jpg"
+        },
+        "timeoutSeconds": 10
+      },
+      {
+        "id": "playlistDetail",
+        "label": "歌单详情",
+        "description": "按歌单 id 取曲目与歌单名，无需登录（私密歌单除外）。",
+        "method": "GET",
+        "url": "https://c.y.qq.com/qzone/fcg-bin/fcg_ucc_getcdinfo_byids_cp.fcg",
+        "query": {
+          "type": "1",
+          "json": "1",
+          "utf8": "1",
+          "onlysong": "0",
+          "new_format": "1",
+          "disstid": "{playlistId}",
+          "loginUin": "0",
+          "hostUin": "0",
+          "format": "json",
+          "inCharset": "utf8",
+          "outCharset": "utf-8",
+          "notice": "0",
+          "platform": "yqq.json",
+          "needNewCode": "0",
+          "g_tk": "5381"
+        },
+        "headers": {
+          "Referer": "https://y.qq.com/portal/player.html",
+          "Origin": "https://y.qq.com"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "cdlist[0].songlist",
+          "fields": {
+            "id": "mid || songmid",
+            "name": "title || name",
+            "singer": "singer[].name",
+            "album": "album.name",
+            "duration": "interval",
+            "artwork": "album.mid",
+            "songmid": "mid || songmid"
+          },
+          "durationUnit": "seconds",
+          "artworkTemplate": "https://y.gtimg.cn/music/photo_new/T002R300x300M000{artwork}.jpg",
+          "notes": [
+            "file.size_hires / size_flac / size_320mp3 决定可用音质；字段映射表达不了「非零则加入列表」，导入后 types 为空。",
+            "失败时仍是 HTTP 200，code=10（歌单不存在/无权限）；成功时 code=0。",
+            "失败时仍是 HTTP 200，code=10（歌单/专辑不存在或无权限）；成功时 code=0。"
+          ],
+          "failure": {
+            "code": "code",
+            "codes": [
+              "10"
+            ]
+          }
+        },
+        "timeoutSeconds": 15
+      }
+    ]
+  }
+}
