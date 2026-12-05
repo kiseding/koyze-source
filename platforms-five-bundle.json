@@ -9,7 +9,8 @@
       "userAgent": "QQMusic 14090508(android 12)",
       "referer": "https://y.qq.com/",
       "notes": [
-        "搜索、联想、专辑、旧版歌词走 c.y.qq.com 的 fcgi 接口。",
+        "搜索、联想、专辑、歌单走 c.y.qq.com 的 fcgi 接口。",
+        "逐字歌词走 u.y.qq.com 的 musicu.fcg（GetPlayLyricInfo），返回的 lyric 是 QRC 密文。",
         "歌曲详情、榜单、歌单走 u.y.qq.com 的 musicu.fcg，请求体是嵌套 JSON。",
         "榜单目录 GetAll 与榜单歌曲 GetDetail 的 topid 必须是 JSON 数字，配置里写 {rankId|int}。"
       ],
@@ -201,27 +202,57 @@
         {
           "id": "lyric",
           "label": "歌词",
-          "description": "旧版明文歌词接口：按 songmid 直接取 LRC 明文。QRC 逐字歌词需要专用解密，配置层不做。",
-          "method": "GET",
-          "url": "https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg",
-          "query": {
-            "songmid": "{songmid}",
-            "format": "json",
-            "nobase64": "1",
-            "g_tk": "5381",
-            "platform": "h5"
+          "description": "逐字歌词接口：按 songmid 取 QRC（每个字都带起始时间），同时带翻译。",
+          "method": "POST",
+          "url": "https://u.y.qq.com/cgi-bin/musicu.fcg",
+          "body": {
+            "comm": {
+              "ct": "11",
+              "cv": "1003006",
+              "v": "1003006",
+              "uin": "0"
+            },
+            "req_1": {
+              "module": "music.musichallSong.PlayLyricInfo",
+              "method": "GetPlayLyricInfo",
+              "param": {
+                "songMID": "{songmid}",
+                "songID": 0,
+                "format": 1,
+                "qrc": 1,
+                "trans": 1,
+                "type": 0
+              }
+            }
           },
           "headers": {
+            "Content-Type": "application/json",
             "Referer": "https://y.qq.com/"
           },
+          "bodyEncoding": "json",
           "responseType": "json",
           "response": {
             "fields": {
-              "lyric": "lyric"
+              "lyric": "req_1.data.lyric",
+              "translation": "req_1.data.trans"
+            },
+            "decode": {
+              "lyric": "qrc",
+              "translation": "base64"
             },
             "durationUnit": "seconds",
+            "failure": {
+              "code": "req_1.code",
+              "codes": [
+                "400",
+                "10"
+              ]
+            },
             "notes": [
-              "nobase64=1 让接口直接在 lyric 字段返回明文 LRC。"
+              "qrc=1 才会返回逐字歌词；lyric 是十六进制密文，decode: qrc 由客户端按 QRC 格式解开。",
+              "trans 是 Base64 包着的翻译 LRC，可能为空；roma 是音译，这里不取。",
+              "songID 传 0 也能按 songMID 取到，省一次 mid 换数字 id 的请求。",
+              "没有逐字歌词的曲目会返回明文 LRC，decode: qrc 解不开时原样保留。"
             ]
           },
           "timeoutSeconds": 10
@@ -1017,24 +1048,27 @@
         {
           "id": "lyric",
           "label": "歌词",
-          "description": "明文歌词接口，按歌曲 id 取 LRC 与翻译。",
+          "description": "歌词接口：优先取逐字（YRC），没有时退回 LRC，并带翻译。",
           "method": "GET",
           "url": "https://music.163.com/api/song/lyric",
           "query": {
             "id": "{id}",
             "lv": "1",
             "kv": "1",
-            "tv": "-1"
+            "tv": "-1",
+            "yv": "-1"
           },
           "responseType": "json",
           "response": {
             "fields": {
-              "lyric": "lrc.lyric",
+              "lyric": "yrc.lyric || lrc.lyric",
               "translation": "tlyric.lyric"
             },
             "durationUnit": "seconds",
             "notes": [
-              "lrc.lyric 是 LRC 文本，tlyric.lyric 是翻译，可能为空。"
+              "yv=-1 才会返回 yrc（逐字）字段；`yrc.lyric || lrc.lyric` 表示有逐字用逐字，没有退回纯文本。",
+              "yrc 每行形如 `[起始毫秒,时长](字起始,字时长,0)字`，客户端解析器已按逐字处理。",
+              "tlyric.lyric 是翻译，可能为空。"
             ]
           },
           "timeoutSeconds": 10
