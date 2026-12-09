@@ -8,8 +8,9 @@
     "userAgent": "QQMusic 14090508(android 12)",
     "referer": "https://y.qq.com/",
     "notes": [
-      "搜索走 shc.y.qq.com 的 soso 接口（c.y.qq.com 入口已失效，请求需带 Referer）；联想、专辑、旧版歌词走 c.y.qq.com 的 fcgi 接口。",
-      "歌曲详情、榜单、歌单走 u.y.qq.com 的 musicu.fcg，请求体是嵌套 JSON。",
+      "搜索走 shc.y.qq.com 的 soso 接口（c.y.qq.com 入口已失效，请求需带 Referer）；联想、专辑走 c.y.qq.com 的 fcgi 接口。",
+      "逐字歌词走 u.y.qq.com 的 musicu.fcg（GetPlayLyricInfo），返回的 lyric 是 QRC 密文。",
+      "歌曲详情、榜单、歌单详情走 u.y.qq.com 的 musicu.fcg，请求体是嵌套 JSON。",
       "榜单目录 GetAll 与榜单歌曲 GetDetail 的 topid 必须是 JSON 数字，配置里写 {rankId|int}。"
     ],
     "playlist": {
@@ -28,7 +29,7 @@
         }
       ],
       "detail": "playlistDetail",
-      "name": "cdlist[0].dissname"
+      "name": "dissInfo.data.dirinfo.title"
     },
     "artwork": {
       "hosts": [
@@ -203,27 +204,57 @@
       {
         "id": "lyric",
         "label": "歌词",
-        "description": "旧版明文歌词接口：按 songmid 直接取 LRC 明文。QRC 逐字歌词需要专用解密，配置层不做。",
-        "method": "GET",
-        "url": "https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg",
-        "query": {
-          "songmid": "{songmid}",
-          "format": "json",
-          "nobase64": "1",
-          "g_tk": "5381",
-          "platform": "h5"
+        "description": "逐字歌词接口：按 songmid 取 QRC（每个字都带起始时间），同时带翻译。",
+        "method": "POST",
+        "url": "https://u.y.qq.com/cgi-bin/musicu.fcg",
+        "body": {
+          "comm": {
+            "ct": "11",
+            "cv": "1003006",
+            "v": "1003006",
+            "uin": "0"
+          },
+          "req_1": {
+            "module": "music.musichallSong.PlayLyricInfo",
+            "method": "GetPlayLyricInfo",
+            "param": {
+              "songMID": "{songmid}",
+              "songID": 0,
+              "format": 1,
+              "qrc": 1,
+              "trans": 1,
+              "type": 0
+            }
+          }
         },
         "headers": {
+          "Content-Type": "application/json",
           "Referer": "https://y.qq.com/"
         },
+        "bodyEncoding": "json",
         "responseType": "json",
         "response": {
           "fields": {
-            "lyric": "lyric"
+            "lyric": "req_1.data.lyric",
+            "translation": "req_1.data.trans"
+          },
+          "decode": {
+            "lyric": "qrc",
+            "translation": "base64"
           },
           "durationUnit": "seconds",
+          "failure": {
+            "code": "req_1.code",
+            "codes": [
+              "400",
+              "10"
+            ]
+          },
           "notes": [
-            "nobase64=1 让接口直接在 lyric 字段返回明文 LRC。"
+            "qrc=1 才会返回逐字歌词；lyric 是十六进制密文，decode: qrc 由客户端按 QRC 格式解开。",
+            "trans 是 Base64 包着的翻译 LRC，可能为空；roma 是音译，这里不取。",
+            "songID 传 0 也能按 songMID 取到，省一次 mid 换数字 id 的请求。",
+            "没有逐字歌词的曲目会返回明文 LRC，decode: qrc 解不开时原样保留。"
           ]
         },
         "timeoutSeconds": 10
@@ -325,55 +356,55 @@
       {
         "id": "playlistDetail",
         "label": "歌单详情",
-        "description": "按歌单 id 取曲目与歌单名，无需登录（私密歌单除外）。",
-        "method": "GET",
-        "url": "https://c.y.qq.com/qzone/fcg-bin/fcg_ucc_getcdinfo_byids_cp.fcg",
-        "query": {
-          "type": "1",
-          "json": "1",
-          "utf8": "1",
-          "onlysong": "0",
-          "new_format": "1",
-          "disstid": "{playlistId}",
-          "loginUin": "0",
-          "hostUin": "0",
-          "format": "json",
-          "inCharset": "utf8",
-          "outCharset": "utf-8",
-          "notice": "0",
-          "platform": "yqq.json",
-          "needNewCode": "0",
-          "g_tk": "5381"
+        "description": "按歌单 id 取曲目与歌单名，走 musicu.fcg 的 CgiGetDiss 通道，免登录（私密歌单除外）。",
+        "method": "POST",
+        "url": "https://u.y.qq.com/cgi-bin/musicu.fcg",
+        "body": {
+          "dissInfo": {
+            "module": "music.srfDissInfo.DissInfo",
+            "method": "CgiGetDiss",
+            "param": {
+              "disstid": "{playlistId|int}",
+              "dirid": 0,
+              "tag": true,
+              "song_begin": 0,
+              "song_num": "{limit}",
+              "userinfo": true,
+              "orderlist": true,
+              "onlysonglist": false
+            }
+          }
         },
         "headers": {
-          "Referer": "https://y.qq.com/portal/player.html",
-          "Origin": "https://y.qq.com"
+          "Content-Type": "application/json",
+          "Referer": "https://y.qq.com/"
         },
+        "bodyEncoding": "json",
         "responseType": "json",
         "response": {
-          "listPath": "cdlist[0].songlist",
+          "listPath": "dissInfo.data.songlist",
           "fields": {
-            "id": "mid || songmid",
+            "id": "mid",
             "name": "title || name",
             "singer": "singer[].name",
             "album": "album.name",
             "duration": "interval",
             "artwork": "album.mid",
-            "songmid": "mid || songmid"
+            "songmid": "mid"
           },
           "durationUnit": "seconds",
           "artworkTemplate": "https://y.gtimg.cn/music/photo_new/T002R300x300M000{artwork}.jpg",
-          "notes": [
-            "file.size_hires / size_flac / size_320mp3 决定可用音质；字段映射表达不了「非零则加入列表」，导入后 types 为空。",
-            "失败时仍是 HTTP 200，code=10（歌单不存在/无权限）；成功时 code=0。",
-            "失败时仍是 HTTP 200，code=10（歌单/专辑不存在或无权限）；成功时 code=0。"
-          ],
           "failure": {
-            "code": "code",
+            "code": "dissInfo.code",
             "codes": [
-              "10"
+              "10004"
             ]
-          }
+          },
+          "notes": [
+            "信封键 dissInfo 不能带点号：listPath 按点号拆路径，模块名里的点会被当成层级分隔。",
+            "歌单名在 dirinfo.title；song_num=1000 一次给全（应用对 tx 歌单不分页）。",
+            "歌单不存在或 id 非数字时 code=10004，声明 failure 后运行时报错而不是返回空歌单。"
+          ]
         },
         "timeoutSeconds": 15
       }
