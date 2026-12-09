@@ -9,7 +9,7 @@
       "userAgent": "QQMusic 14090508(android 12)",
       "referer": "https://y.qq.com/",
       "notes": [
-        "搜索、联想、专辑、歌单走 c.y.qq.com 的 fcgi 接口。",
+        "搜索走 shc.y.qq.com 的 soso 接口（c.y.qq.com 入口已失效，请求需带 Referer）；联想、专辑、歌单走 c.y.qq.com 的 fcgi 接口。",
         "逐字歌词走 u.y.qq.com 的 musicu.fcg（GetPlayLyricInfo），返回的 lyric 是 QRC 密文。",
         "歌曲详情、榜单、歌单走 u.y.qq.com 的 musicu.fcg，请求体是嵌套 JSON。",
         "榜单目录 GetAll 与榜单歌曲 GetDetail 的 topid 必须是 JSON 数字，配置里写 {rankId|int}。"
@@ -57,7 +57,10 @@
           "label": "搜索",
           "description": "按关键词搜索歌曲。",
           "method": "GET",
-          "url": "https://c.y.qq.com/soso/fcgi-bin/search_for_qq_cp",
+          "url": "https://shc.y.qq.com/soso/fcgi-bin/search_for_qq_cp",
+          "headers": {
+            "Referer": "https://c.y.qq.com/"
+          },
           "query": {
             "w": "{keyword}",
             "format": "json",
