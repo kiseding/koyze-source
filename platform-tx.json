@@ -4,6 +4,7 @@
     "platform": "tx",
     "name": "QQ音乐",
     "shortName": "QQ",
+    "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2a/3d/45/2a3d45c5-29ee-eb11-9360-ac7b7839df9d/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/128x128bb.jpg",
     "baseUrl": "https://c.y.qq.com",
     "userAgent": "QQMusic 14090508(android 12)",
     "referer": "https://y.qq.com/",

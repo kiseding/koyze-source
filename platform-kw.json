@@ -4,6 +4,7 @@
     "platform": "kw",
     "name": "酷我音乐",
     "shortName": "酷我",
+    "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a8/cb/39/a8cb39c7-bc3e-c4df-188e-23f5b6943e2c/AppIcon-1x_U007emarketing-0-7-0-0-sRGB-85-220-0.png/128x128bb.jpg",
     "baseUrl": "https://search.kuwo.cn",
     "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
     "referer": "https://www.kuwo.cn/",

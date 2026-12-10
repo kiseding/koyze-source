@@ -4,6 +4,7 @@
     "platform": "qishui",
     "name": "汽水音乐",
     "shortName": "汽水",
+    "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/21/bb/c3/21bbc34d-21e4-0200-47a1-4aa1fd9360da/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/128x128bb.jpg",
     "baseUrl": "https://open.qishui.com",
     "userAgent": "LunaOpenSDK/1.0.10",
     "notes": [
