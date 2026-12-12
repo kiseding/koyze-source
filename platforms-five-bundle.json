@@ -1,5 +1,6 @@
 {
   "format": "koyze-platform-api/1",
+  "configUrl": "https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platforms-five-bundle.json",
   "platforms": [
     {
       "platform": "tx",
