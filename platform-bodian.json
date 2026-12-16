@@ -1,0 +1,315 @@
+{
+  "format": "koyze-platform-api/1",
+  "configUrl": "https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bodian.json",
+  "platform": {
+    "platform": "bodian",
+    "name": "波点音乐",
+    "shortName": "波点",
+    "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cf/1a/c8/cf1ac826-55c2-c827-dd3d-94296392b1a5/AppIcon-0-0-1x_U007epad-0-11-0-85-220.png/128x128bb.jpg",
+    "baseUrl": "https://bd-api.kuwo.cn",
+    "userAgent": "Dart/3.3 (dart:io)",
+    "referer": "https://bodian.kuwo.cn/",
+    "headers": {
+      "plat": "win",
+      "channel": "W1",
+      "ver": "1.1.7",
+      "svrver": "13",
+      "api-ver": "application/json",
+      "brand": "Windows",
+      "net": "wifi",
+      "devid": "{uuid}",
+      "qimei36": "{uuid}"
+    },
+    "notes": [
+      "歌曲、专辑、歌单、榜单和评论来自波点音乐。搜索页码从 0 开始，曲目列表从 1 开始。",
+      "歌词使用酷我同曲目 ID 查询，部分歌曲可能没有歌词。播放需另行导入支持 bodian 的音源脚本。"
+    ],
+    "scriptFields": {
+      "musicId": "id",
+      "musicRid": "musicRid"
+    },
+    "artwork": {
+      "hosts": [
+        "img1.kuwo.cn",
+        "bodianimgcdn.kuwo.cn"
+      ],
+      "upgrades": [
+        {
+          "pattern": "^https?://img1\\.kwcdn\\.kuwo\\.cn/",
+          "replace": "https://img1.kuwo.cn/"
+        }
+      ]
+    },
+    "calls": [
+      {
+        "id": "search",
+        "label": "搜索歌曲",
+        "method": "GET",
+        "url": "/api/search/music/list",
+        "query": {
+          "keyword": "{keyword}",
+          "pn": "{pageIndex}",
+          "rn": "{limit}",
+          "correct": "1"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.resultList",
+          "fields": {
+            "id": "id",
+            "name": "name || songName",
+            "singer": "artists[].name || artist",
+            "album": "album",
+            "albumId": "albumId",
+            "albumReleaseDate": "releaseDate",
+            "duration": "duration",
+            "artwork": "albumPic || albumPic120 || artistPic",
+            "songmid": "id"
+          },
+          "durationUnit": "seconds",
+          "failure": {
+            "code": "code",
+            "codes": ["-10", "402", "407"]
+          }
+        }
+      },
+      {
+        "id": "songDetail",
+        "label": "歌曲详情",
+        "method": "GET",
+        "url": "/api/service/music/info",
+        "query": {
+          "musicId": "{songId}"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data",
+          "fields": {
+            "id": "id",
+            "name": "name || songName",
+            "singer": "artists[].name || artist",
+            "album": "album",
+            "albumId": "albumId",
+            "albumReleaseDate": "releaseDate",
+            "duration": "duration",
+            "artwork": "albumPic || albumPic120 || artistPic",
+            "songmid": "id"
+          },
+          "durationUnit": "seconds"
+        }
+      },
+      {
+        "id": "album",
+        "label": "专辑曲目",
+        "method": "GET",
+        "url": "/api/service/album/music/{albumId|digits}",
+        "query": {
+          "pn": "1",
+          "rn": "{limit}"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.resultList",
+          "fields": {
+            "id": "id",
+            "name": "name || songName",
+            "singer": "artists[].name || artist",
+            "album": "album",
+            "albumId": "albumId",
+            "albumReleaseDate": "releaseDate",
+            "duration": "duration",
+            "artwork": "albumPic || albumPic120 || artistPic",
+            "songmid": "id"
+          },
+          "durationUnit": "seconds"
+        }
+      },
+      {
+        "id": "songListSearch",
+        "label": "搜索歌单",
+        "method": "GET",
+        "url": "/api/search/playlist/list",
+        "query": {
+          "keyword": "{keyword}",
+          "pn": "{pageIndex}",
+          "rn": "{limit}"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.resultList",
+          "fields": {
+            "id": "id",
+            "name": "name",
+            "singer": "creator_name || creatorName",
+            "artwork": "pic"
+          },
+          "failure": {
+            "code": "code",
+            "codes": ["-10", "402", "407"]
+          }
+        }
+      },
+      {
+        "id": "songListDetail",
+        "label": "歌单曲目",
+        "description": "搜索结果混有来源 4 和 5。先取来源 5 的第一页一首，命中时 pageNum 为 1，未命中为 0，加 4 得到曲目请求的来源。",
+        "method": "GET",
+        "url": "/api/service/playlist/{songListId|digits}/musicList",
+        "query": {
+          "pn": "1",
+          "rn": "1",
+          "source": "5"
+        },
+        "responseType": "json",
+        "extract": {
+          "sourceOffset": "data.pageNum"
+        },
+        "then": {
+          "method": "GET",
+          "url": "/api/service/playlist/{songListId|digits}/musicList",
+          "query": {
+            "pn": "{page}",
+            "rn": "1000",
+            "source": "{sourceOffset+4}"
+          },
+          "timeoutSeconds": 20,
+          "responseType": "json",
+          "response": {
+            "listPath": "data.list",
+            "fields": {
+              "id": "id",
+              "name": "name || songName",
+              "singer": "artists[].name || artist",
+              "album": "album",
+              "albumId": "albumId",
+              "albumReleaseDate": "releaseDate",
+              "duration": "duration",
+              "artwork": "albumPic || albumPic120 || artistPic",
+              "songmid": "id"
+            },
+            "durationUnit": "seconds"
+          }
+        }
+      },
+      {
+        "id": "rankCategories",
+        "label": "榜单目录",
+        "method": "GET",
+        "url": "/api/service/home/bangNew",
+        "responseType": "json",
+        "response": {
+          "listPath": "data[].bangList",
+          "fields": {
+            "id": "id",
+            "name": "name",
+            "artwork": "pic"
+          }
+        }
+      },
+      {
+        "id": "rankSongs",
+        "label": "榜单歌曲",
+        "method": "GET",
+        "url": "/api/service/bang/{rankId|digits}/musics",
+        "query": {
+          "pn": "{page}",
+          "rn": "{limit}"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.musics",
+          "fields": {
+            "id": "id",
+            "name": "name || songName",
+            "singer": "artists[].name || artist",
+            "album": "album",
+            "albumId": "albumId",
+            "albumReleaseDate": "releaseDate",
+            "duration": "duration",
+            "artwork": "albumPic || albumPic120 || artistPic",
+            "songmid": "id"
+          },
+          "durationUnit": "seconds"
+        }
+      },
+      {
+        "id": "similar",
+        "label": "相似歌曲",
+        "method": "GET",
+        "url": "/api/rec/music/similar/list",
+        "query": {
+          "musicId": "{songId}",
+          "pn": "1",
+          "rn": "{limit}",
+          "type": "0"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.musicList",
+          "fields": {
+            "id": "id",
+            "name": "name || songName",
+            "singer": "artists[].name || artist",
+            "album": "album",
+            "albumId": "albumId",
+            "albumReleaseDate": "releaseDate",
+            "duration": "duration",
+            "artwork": "albumPic || albumPic120 || artistPic",
+            "songmid": "id"
+          },
+          "durationUnit": "seconds"
+        }
+      },
+      {
+        "id": "comments",
+        "label": "热门评论",
+        "method": "GET",
+        "url": "/api/comments/v3/hot",
+        "query": {
+          "moduleType": "2",
+          "moduleId": "{songId}",
+          "pn": "1",
+          "rn": "{limit}"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.comment_list",
+          "fields": {
+            "id": "id",
+            "author": "nickname",
+            "avatar": "headImg",
+            "content": "content",
+            "time": "createTime",
+            "likes": "likeCount",
+            "location": "ipProvince || ipCity",
+            "total": "data.comment_total",
+            "hasMore": "data.more"
+          }
+        }
+      },
+      {
+        "id": "lyric",
+        "label": "逐行歌词",
+        "method": "GET",
+        "url": "https://www.kuwo.cn/openapi/v1/www/lyric/getlyric",
+        "query": {
+          "musicId": "{songId}",
+          "httpsStatus": "1"
+        },
+        "headers": {
+          "User-Agent": "Mozilla/5.0",
+          "Referer": "https://www.kuwo.cn/"
+        },
+        "responseType": "json",
+        "response": {
+          "lyricLines": {
+            "path": "data.lrclist",
+            "time": "time",
+            "text": "lineLyric",
+            "timeUnit": "seconds"
+          }
+        }
+      }
+    ]
+  }
+}

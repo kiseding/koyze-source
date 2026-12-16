@@ -57,10 +57,16 @@ https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/qdy/la
 | 酷狗音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-kg.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-kg.json |
 | 汽水音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-qishui.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-qishui.json |
 | 咪咕音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-mg.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-mg.json |
+| 波点音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bodian.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bodian.json |
+| 哔哩哔哩 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bilibili.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bilibili.json |
 
 咪咕音乐支持歌曲和歌单搜索、歌单链接导入、专辑、榜单和评论。播放需另行导入支持 `mg` 的音源脚本。
 
-六平台合并包（一次导入全部，沿用原链接）
+波点音乐支持歌曲和歌单搜索、专辑、榜单、相似歌曲和热门评论。逐行歌词由酷我同曲目接口提供，部分歌曲可能无歌词。播放需另行导入支持 `bodian` 的音源脚本。
+
+哔哩哔哩支持音乐区视频搜索、排行榜、相关视频、评论和 UP 主公开合集链接导入。歌手栏显示 UP 主，播放需另行导入支持 `bilibili` 的音源脚本。
+
+八平台合并包（一次导入全部，沿用原链接）
 
 原始链接
 https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platforms-five-bundle.json
