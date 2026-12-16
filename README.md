@@ -60,7 +60,7 @@ https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/qdy/la
 | 波点音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bodian.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bodian.json |
 | 哔哩哔哩 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bilibili.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bilibili.json |
 
-咪咕音乐支持歌曲和歌单搜索、歌单链接导入、专辑、榜单和评论。播放需另行导入支持 `mg` 的音源脚本。
+咪咕音乐支持歌曲和歌单搜索、歌单链接导入、专辑、榜单和评论。支持歌词文件的 Koyze 客户端会读取 `lrcUrl` 提供的逐行歌词和 `trcUrl` 提供的翻译，缺少链接时通过歌曲详情补取。仅刷新配置无法让 v0.1.4 读取这些文件。播放需另行导入支持 `mg` 的音源脚本。
 
 波点音乐支持歌曲和歌单搜索、专辑、榜单、相似歌曲和热门评论。逐行歌词由酷我同曲目接口提供，部分歌曲可能无歌词。播放需另行导入支持 `bodian` 的音源脚本。
 
