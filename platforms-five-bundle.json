@@ -1757,6 +1757,272 @@
           "maxPages": 1
         }
       }
+    },
+    {
+      "platform": "mg",
+      "name": "咪咕音乐",
+      "shortName": "咪咕",
+      "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/14/c3/da/14c3da60-96f0-2e64-7a18-0bbde1b58817/app_default_icon-0-1x_U007epad-0-1-0-sRGB-85-220-0.png/128x128bb.jpg",
+      "baseUrl": "https://app.c.nf.migu.cn",
+      "userAgent": "Mozilla/5.0",
+      "referer": "https://music.migu.cn/",
+      "notes": [
+        "搜索使用咪咕音乐网页版接口，每页返回最多 20 首。歌曲 ID 和 songmid 均为 songId。",
+        "播放需另行导入支持 mg 的音源脚本。通过 scriptFields 向脚本传递版权 ID、内容 ID 及可用的歌词地址。"
+      ],
+      "scriptFields": {
+        "songId": "songId",
+        "copyrightId": "copyrightId",
+        "contentId": "contentId",
+        "lrcUrl": "lrcUrl || ext.lrcUrl",
+        "mrcUrl": "mrcUrl || ext.mrcUrl",
+        "trcUrl": "trcUrl || ext.trcUrl"
+      },
+      "artwork": {
+        "hosts": [
+          "d.musicapp.migu.cn"
+        ],
+        "upgrades": [
+          {
+            "pattern": "//data/oss/",
+            "replace": "/data/oss/"
+          }
+        ]
+      },
+      "playlist": {
+        "links": [
+          {
+            "hosts": [
+              "music.migu.cn",
+              "h5.nf.migu.cn"
+            ],
+            "idPatterns": [
+              "[?&](?:playlistId|playListId|musicListId)=(\\d+)",
+              "/playlist/(\\d+)",
+              "/(?:playlist|musiclist)/[^#]*[?&]id=(\\d+)"
+            ]
+          }
+        ],
+        "detail": "songListDetail",
+        "nameCall": "playlistInfo",
+        "name": "data.title",
+        "paging": {
+          "pageParam": "page",
+          "sizeParam": "limit",
+          "pageSize": 50,
+          "startPage": 1,
+          "maxPages": 100
+        }
+      },
+      "calls": [
+        {
+          "id": "search",
+          "label": "搜索歌曲",
+          "method": "GET",
+          "url": "/pc/resource/song/item/search/v1.0",
+          "query": {
+            "text": "{keyword}",
+            "pageNo": "{page}",
+            "pageSize": "{limit}"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "[]",
+            "fields": {
+              "id": "songId",
+              "name": "songName",
+              "singer": "singerList[].name",
+              "album": "album",
+              "albumId": "albumId",
+              "duration": "duration",
+              "artwork": "img3 || img2 || img1",
+              "songmid": "songId"
+            },
+            "durationUnit": "seconds",
+            "artworkTemplate": "https://d.musicapp.migu.cn/{artwork}"
+          }
+        },
+        {
+          "id": "songDetail",
+          "label": "歌曲详情",
+          "method": "GET",
+          "url": "/MIGUM3.0/v1.0/content/resourceinfo.do",
+          "query": {
+            "resourceType": "2",
+            "resourceId": "{songId}"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "resource",
+            "fields": {
+              "id": "songId",
+              "name": "songName",
+              "singer": "artists[].name || singer",
+              "album": "album",
+              "albumId": "albumId",
+              "artwork": "albumImgs[2].img || albumImgs[1].img || albumImgs[0].img",
+              "songmid": "songId"
+            }
+          }
+        },
+        {
+          "id": "album",
+          "label": "专辑曲目",
+          "method": "GET",
+          "url": "/pc/resource/album/song/v2.0",
+          "query": {
+            "albumId": "{albumId}",
+            "pageNo": "1",
+            "pageSize": "{limit}"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.songList",
+            "fields": {
+              "id": "songId",
+              "name": "songName",
+              "singer": "singerList[].name",
+              "album": "album",
+              "albumId": "albumId",
+              "duration": "duration",
+              "artwork": "img3 || img2 || img1",
+              "songmid": "songId"
+            },
+            "durationUnit": "seconds"
+          }
+        },
+        {
+          "id": "songListSearch",
+          "label": "搜索歌单",
+          "method": "GET",
+          "url": "/pc/v1.0/content/search_all.do",
+          "query": {
+            "text": "{keyword}",
+            "pageNo": "{page}",
+            "pageSize": "{limit}",
+            "searchSwitch": "{\"songlist\":1}"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "songListResultData.result",
+            "fields": {
+              "id": "id",
+              "name": "name",
+              "artwork": "musicListPicUrl"
+            }
+          }
+        },
+        {
+          "id": "songListDetail",
+          "label": "歌单曲目",
+          "method": "GET",
+          "url": "/pc/resource/playlist/song/v2.0",
+          "query": {
+            "playlistId": "{playlistId}",
+            "pageNo": "{page}",
+            "pageSize": "{limit}"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.songList",
+            "fields": {
+              "id": "songId",
+              "name": "songName",
+              "singer": "singerList[].name",
+              "album": "album",
+              "albumId": "albumId",
+              "duration": "duration",
+              "artwork": "img3 || img2 || img1",
+              "songmid": "songId"
+            },
+            "durationUnit": "seconds",
+            "artworkTemplate": "https://d.musicapp.migu.cn/{artwork}"
+          }
+        },
+        {
+          "id": "playlistInfo",
+          "label": "歌单信息",
+          "method": "GET",
+          "url": "/pc/resource/playlist/v2.0",
+          "query": {
+            "playlistId": "{playlistId}"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data",
+            "fields": {
+              "id": "musicListId",
+              "name": "title",
+              "singer": "ownerName",
+              "artwork": "imgItem.img"
+            }
+          }
+        },
+        {
+          "id": "rankCategories",
+          "label": "榜单目录",
+          "method": "GET",
+          "url": "/pc/bmw/rank/rank-index/v1.0",
+          "responseType": "json",
+          "response": {
+            "listPath": "data.contents[].contents",
+            "fields": {
+              "id": "rankId",
+              "name": "rankName",
+              "artwork": "imageUrl"
+            }
+          }
+        },
+        {
+          "id": "rankSongs",
+          "label": "榜单歌曲",
+          "method": "GET",
+          "url": "/pc/column/column-info/v1.0",
+          "query": {
+            "columnId": "{rankId}"
+          },
+          "responseType": "json",
+          "timeoutSeconds": 15,
+          "response": {
+            "listPath": "columnInfo.contents[].objectInfo",
+            "fields": {
+              "id": "songId",
+              "name": "songName",
+              "singer": "artists[].name || singer",
+              "album": "album",
+              "albumId": "albumId",
+              "artwork": "albumImgs[2].img || albumImgs[1].img || albumImgs[0].img",
+              "songmid": "songId"
+            }
+          }
+        },
+        {
+          "id": "comments",
+          "label": "歌曲评论",
+          "method": "GET",
+          "url": "/pc/user/comment/stack/v1.0",
+          "query": {
+            "resourceType": "2",
+            "resourceId": "{songId}",
+            "queryType": "1",
+            "pageSize": "{limit}"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.comments",
+            "fields": {
+              "id": "commentId",
+              "author": "user.nickName",
+              "avatar": "user.middleIcon || user.smallIcon",
+              "content": "commentInfo",
+              "time": "commentTime",
+              "likes": "opNumItem.thumbNum",
+              "hotList": "data.hotComments",
+              "total": "data.commentNums"
+            }
+          }
+        }
+      ]
     }
   ]
 }

@@ -56,8 +56,11 @@ https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/qdy/la
 | 网易云音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-wy.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-wy.json |
 | 酷狗音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-kg.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-kg.json |
 | 汽水音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-qishui.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-qishui.json |
+| 咪咕音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-mg.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-mg.json |
 
-五平台合并包（一次导入全部）
+咪咕音乐支持歌曲和歌单搜索、歌单链接导入、专辑、榜单和评论。播放需另行导入支持 `mg` 的音源脚本。
+
+六平台合并包（一次导入全部，沿用原链接）
 
 原始链接
 https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platforms-five-bundle.json
