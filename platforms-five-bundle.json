@@ -1768,7 +1768,6 @@
       "referer": "https://music.migu.cn/",
       "notes": [
         "搜索使用咪咕音乐网页版接口，每页返回最多 20 首。歌曲 ID 和 songmid 均为 songId。",
-        "支持歌词文件的客户端会读取逐行歌词和可用的翻译，缺少歌词链接时按歌曲 ID 查询详情。",
         "播放需另行导入支持 mg 的音源脚本。通过 scriptFields 向脚本传递版权 ID、内容 ID 及可用的歌词地址。"
       ],
       "scriptFields": {
@@ -1861,7 +1860,6 @@
               "singer": "artists[].name || singer",
               "album": "album",
               "albumId": "albumId",
-              "duration": "length || duration",
               "artwork": "albumImgs[2].img || albumImgs[1].img || albumImgs[0].img",
               "songmid": "songId"
             }
@@ -1993,7 +1991,6 @@
               "singer": "artists[].name || singer",
               "album": "album",
               "albumId": "albumId",
-              "duration": "length || duration",
               "artwork": "albumImgs[2].img || albumImgs[1].img || albumImgs[0].img",
               "songmid": "songId"
             }
