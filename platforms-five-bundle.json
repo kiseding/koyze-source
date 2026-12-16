@@ -1866,6 +1866,26 @@
           }
         },
         {
+          "id": "lyric",
+          "label": "逐行歌词",
+          "description": "按歌名和歌手在 LRCLIB 匹配带时间轴的歌词。不同录音版本的时间轴可能有差异。",
+          "method": "GET",
+          "url": "https://lrclib.net/api/get",
+          "headers": {
+            "User-Agent": "Koyze/1.0 (https://github.com/kiseding/koyze-music)"
+          },
+          "query": {
+            "track_name": "{name}",
+            "artist_name": "{singer}"
+          },
+          "responseType": "json",
+          "response": {
+            "fields": {
+              "lyric": "syncedLyrics"
+            }
+          }
+        },
+        {
           "id": "album",
           "label": "专辑曲目",
           "method": "GET",
