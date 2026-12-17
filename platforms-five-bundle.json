@@ -2163,10 +2163,31 @@
         "name": "data.name",
         "paging": {
           "pageParam": "pn",
-          "pageSize": 1000,
-          "hasMore": "data.hasNextPage"
+          "pageSize": 1000
         }
       },
+      "playlistVariants": [
+        {
+          "links": [{
+            "hosts": ["h5app.kuwo.cn", "bodian.kuwo.cn"],
+            "idPatterns": ["^(?=[^#]*[?&]source(?:Type)?=4(?:[&#]|$))[^#]*[?&]playlistId=(\\d+)(?:[&#]|$)"]
+          }],
+          "detail": "playlistTracks4",
+          "nameCall": "playlistInfo4",
+          "name": "data.name",
+          "paging": {"pageParam": "pn", "pageSize": 100, "maxPages": 100}
+        },
+        {
+          "links": [{
+            "hosts": ["h5app.kuwo.cn", "bodian.kuwo.cn"],
+            "idPatterns": ["^(?=[^#]*[?&]source(?:Type)?=5(?:[&#]|$))[^#]*[?&]playlistId=(\\d+)(?:[&#]|$)"]
+          }],
+          "detail": "playlistTracks5",
+          "nameCall": "playlistInfo5",
+          "name": "data.name",
+          "paging": {"pageParam": "pn", "pageSize": 100, "maxPages": 100}
+        }
+      ],
       "artwork": {
         "hosts": [
           "img1.kuwo.cn",
@@ -2329,6 +2350,64 @@
               "durationUnit": "seconds"
             }
           }
+        },
+        {
+          "id": "playlistTracks4",
+          "label": "分享歌单曲目（来源 4）",
+          "method": "GET",
+          "url": "/api/service/playlist/{playlistId|digits}/musicList",
+          "query": {"pn": "{page}", "rn": "{limit}", "source": "4"},
+          "response": {
+            "listPath": "data.list",
+            "fields": {
+              "id": "id",
+              "name": "name || songName",
+              "singer": "artists[].name || artist",
+              "album": "album",
+              "albumId": "albumId",
+              "albumReleaseDate": "releaseDate",
+              "duration": "duration",
+              "artwork": "albumPic || albumPic120 || artistPic",
+              "songmid": "id"
+            },
+            "durationUnit": "seconds"
+          }
+        },
+        {
+          "id": "playlistInfo4",
+          "label": "分享歌单名称（来源 4）",
+          "method": "GET",
+          "url": "/api/service/playlist/info/{playlistId|digits}",
+          "query": {"source": "4"}
+        },
+        {
+          "id": "playlistTracks5",
+          "label": "分享歌单曲目（来源 5）",
+          "method": "GET",
+          "url": "/api/service/playlist/{playlistId|digits}/musicList",
+          "query": {"pn": "{page}", "rn": "{limit}", "source": "5"},
+          "response": {
+            "listPath": "data.list",
+            "fields": {
+              "id": "id",
+              "name": "name || songName",
+              "singer": "artists[].name || artist",
+              "album": "album",
+              "albumId": "albumId",
+              "albumReleaseDate": "releaseDate",
+              "duration": "duration",
+              "artwork": "albumPic || albumPic120 || artistPic",
+              "songmid": "id"
+            },
+            "durationUnit": "seconds"
+          }
+        },
+        {
+          "id": "playlistInfo5",
+          "label": "分享歌单名称（来源 5）",
+          "method": "GET",
+          "url": "/api/service/playlist/info/{playlistId|digits}",
+          "query": {"source": "5"}
         },
         {
           "id": "playlistInfo",
