@@ -5,6 +5,7 @@
     "platform": "bodian",
     "name": "波点音乐",
     "shortName": "波点",
+    "checkQuery": "周杰伦 发如雪",
     "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cf/1a/c8/cf1ac826-55c2-c827-dd3d-94296392b1a5/AppIcon-0-0-1x_U007epad-0-11-0-85-220.png/128x128bb.jpg",
     "baseUrl": "https://bd-api.kuwo.cn",
     "userAgent": "Dart/3.3 (dart:io)",
@@ -27,6 +28,22 @@
     "scriptFields": {
       "musicId": "id",
       "musicRid": "musicRid"
+    },
+    "playlist": {
+      "links": [
+        {
+          "hosts": ["h5app.kuwo.cn", "bodian.kuwo.cn"],
+          "idPatterns": ["[?&]playlistId=(\\d+)(?:[&#]|$)"]
+        }
+      ],
+      "detail": "songListDetail",
+      "nameCall": "playlistInfo",
+      "name": "data.name",
+      "paging": {
+        "pageParam": "pn",
+        "pageSize": 1000,
+        "hasMore": "data.hasNextPage"
+      }
     },
     "artwork": {
       "hosts": [
@@ -189,6 +206,19 @@
             },
             "durationUnit": "seconds"
           }
+        }
+      },
+      {
+        "id": "playlistInfo",
+        "label": "歌单名称",
+        "method": "GET",
+        "url": "/api/service/playlist/{playlistId|digits}/musicList",
+        "query": {"pn": "1", "rn": "1", "source": "5"},
+        "extract": {"sourceOffset": "data.pageNum"},
+        "then": {
+          "method": "GET",
+          "url": "/api/service/playlist/info/{playlistId|digits}",
+          "query": {"source": "{sourceOffset+4}"}
         }
       },
       {

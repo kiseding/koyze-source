@@ -60,11 +60,15 @@ https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/qdy/la
 | 波点音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bodian.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bodian.json |
 | 哔哩哔哩 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bilibili.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bilibili.json |
 
+八个平台都在 `checkQuery` 中指定音源检测的首选搜索词。检测只覆盖已导入音源脚本声明支持的平台和音质，搜到样本不保证能播放。
+
+QQ 音乐和网易云音乐支持歌单搜索、查看曲目和链接导入。支持 `playlist.useForSearch` 的客户端在网易云搜索页也会批量读取歌单曲目。旧版客户端可能只显示前 10 首，可以用分享链接导入完整歌单。
+
 咪咕音乐支持歌曲和歌单搜索、歌单链接导入、专辑、榜单和评论。逐行歌词通过 LRCLIB 按歌名和歌手匹配，部分版本可能缺失或不同步。播放需另行导入支持 `mg` 的音源脚本。
 
-波点音乐支持歌曲和歌单搜索、专辑、榜单、相似歌曲和热门评论。逐行歌词由酷我同曲目接口提供，部分歌曲可能无歌词。播放需另行导入支持 `bodian` 的音源脚本。
+波点音乐支持歌曲和歌单搜索、公开歌单分享链接导入、专辑、榜单、相似歌曲和热门评论。导入时请粘贴带 `playlistId` 的波点链接。逐行歌词由酷我同曲目接口提供，部分歌曲可能无歌词。播放需另行导入支持 `bodian` 的音源脚本。
 
-哔哩哔哩支持音乐区视频搜索、排行榜、相关视频、评论和 UP 主公开合集链接导入。歌手栏显示 UP 主，播放需另行导入支持 `bilibili` 的音源脚本。
+哔哩哔哩支持音乐区视频搜索、排行榜、相关视频、评论和 UP 主公开合集链接导入。支持 `playlistVariants` 的客户端还可以导入公开收藏夹（如空间中带 `favlist?fid=` 的链接），每次最多读取 100 页，每页 20 项。失效、不可见或缺少 BV 号的条目可能缺失。歌手栏显示 UP 主，播放需另行导入支持 `bilibili` 的音源脚本。
 
 八平台合并包（一次导入全部，沿用原链接）
 

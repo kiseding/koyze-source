@@ -4,6 +4,7 @@
     "platform": "wy",
     "name": "网易云音乐",
     "shortName": "网易",
+    "checkQuery": "陈奕迅 孤勇者",
     "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/98/fe/6d/98fe6de3-0bc8-129d-2c35-2be925b479e2/appIconNew-0-0-1x_U007epad-0-1-0-85-220.png/128x128bb.jpg",
     "baseUrl": "https://interface.music.163.com",
     "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -45,6 +46,7 @@
         }
       ],
       "detail": "playlistDetail",
+      "useForSearch": true,
       "name": "playlist.name",
       "trackIds": "playlist.trackIds[].id",
       "batch": {
@@ -171,6 +173,53 @@
             "这里是老版明文 api，字段是 artists/album/duration（不是新版 ar/al/dt）。",
             "一次返回 200 首以内全部曲目，翻页由运行时截取。"
           ]
+        },
+        "timeoutSeconds": 15
+      },
+      {
+        "id": "songListSearch",
+        "label": "搜索歌单",
+        "method": "GET",
+        "url": "https://music.163.com/api/search/get/web",
+        "query": {
+          "s": "{keyword}",
+          "type": "1000",
+          "offset": "{offset}",
+          "total": "true",
+          "limit": "{limit}"
+        },
+        "response": {
+          "listPath": "result.playlists",
+          "fields": {
+            "id": "id",
+            "name": "name",
+            "singer": "creator.nickname",
+            "artwork": "coverImgUrl"
+          }
+        }
+      },
+      {
+        "id": "songListDetail",
+        "label": "搜索歌单曲目",
+        "method": "GET",
+        "url": "https://music.163.com/api/playlist/detail",
+        "query": {
+          "id": "{songListId}",
+          "n": "1000"
+        },
+        "response": {
+          "listPath": "result.tracks",
+          "fields": {
+            "id": "id",
+            "name": "name",
+            "singer": "artists[].name",
+            "album": "album.name",
+            "albumId": "album.id",
+            "duration": "duration",
+            "artwork": "album.picUrl",
+            "songmid": "id"
+          },
+          "durationUnit": "milliseconds"
         },
         "timeoutSeconds": 15
       },

@@ -5,6 +5,7 @@
     "platform": "mg",
     "name": "咪咕音乐",
     "shortName": "咪咕",
+    "checkQuery": "周杰伦 稻香",
     "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/14/c3/da/14c3da60-96f0-2e64-7a18-0bbde1b58817/app_default_icon-0-1x_U007epad-0-1-0-sRGB-85-220-0.png/128x128bb.jpg",
     "baseUrl": "https://app.c.nf.migu.cn",
     "userAgent": "Mozilla/5.0",

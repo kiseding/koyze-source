@@ -4,6 +4,7 @@
     "platform": "tx",
     "name": "QQ音乐",
     "shortName": "QQ",
+    "checkQuery": "周杰伦 晴天",
     "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2a/3d/45/2a3d45c5-29ee-eb11-9360-ac7b7839df9d/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/128x128bb.jpg",
     "baseUrl": "https://c.y.qq.com",
     "userAgent": "QQMusic 14090508(android 12)",
@@ -29,7 +30,7 @@
           ]
         }
       ],
-      "detail": "playlistDetail",
+      "detail": "songListDetail",
       "name": "dissInfo.data.dirinfo.title"
     },
     "artwork": {
@@ -355,7 +356,32 @@
         "timeoutSeconds": 10
       },
       {
-        "id": "playlistDetail",
+        "id": "songListSearch",
+        "label": "搜索歌单",
+        "method": "GET",
+        "url": "/soso/fcgi-bin/client_music_search_songlist",
+        "query": {
+          "format": "json",
+          "query": "{keyword}",
+          "remoteplace": "txt.yqq.top",
+          "searchid": "1",
+          "flag_qc": "0",
+          "page_no": "{pageIndex}",
+          "num_per_page": "{limit}"
+        },
+        "response": {
+          "listPath": "data.list",
+          "fields": {
+            "id": "dissid",
+            "name": "dissname",
+            "singer": "creator.name",
+            "artwork": "imgurl"
+          },
+          "failure": {"code": "code", "codes": ["-3003"]}
+        }
+      },
+      {
+        "id": "songListDetail",
         "label": "歌单详情",
         "description": "按歌单 id 取曲目与歌单名，走 musicu.fcg 的 CgiGetDiss 通道，免登录（私密歌单除外）。",
         "method": "POST",
@@ -369,7 +395,7 @@
               "dirid": 0,
               "tag": true,
               "song_begin": 0,
-              "song_num": "{limit}",
+              "song_num": 1000,
               "userinfo": true,
               "orderlist": true,
               "onlysonglist": false
