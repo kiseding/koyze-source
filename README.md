@@ -61,7 +61,7 @@ https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/qdy/la
 | 哔哩哔哩 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bilibili.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bilibili.json |
 | 5sing原创音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-fivesing.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-fivesing.json |
 
-九个平台都在 `checkQuery` 中指定音源检测的首选搜索词。检测只覆盖已导入音源脚本声明支持的平台和音质，搜到样本不保证能播放。
+九个平台都在 `checkQuery` 中指定常规音源检测的首选搜索词，并在存在 VIP 限制的平台通过 `vipCheckQuery` 指定 VIP 曲目检测词（支持 VIP 检测的客户端通过完整音频校验后会展示 VIP 徽章）。检测只覆盖已导入音源脚本声明支持的平台和音质，搜到样本不保证能播放。
 
 QQ 音乐和网易云音乐支持歌单搜索、查看曲目和链接导入。支持 `playlist.useForSearch` 的客户端在网易云搜索页也会批量读取歌单曲目。旧版客户端可能只显示前 10 首，可以用分享链接导入完整歌单。
 
