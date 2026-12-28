@@ -85,7 +85,8 @@
               "album": "albumname",
               "duration": "interval",
               "artwork": "albummid",
-              "songmid": "songmid"
+              "songmid": "songmid",
+              "albumId": "albummid"
             },
             "durationUnit": "seconds",
             "notes": [
@@ -141,7 +142,8 @@
               "album": "albumname",
               "duration": "interval",
               "artwork": "albummid",
-              "songmid": "songmid"
+              "songmid": "songmid",
+              "albumId": "albummid"
             },
             "durationUnit": "seconds",
             "notes": [
@@ -154,7 +156,8 @@
               "codes": [
                 "10"
               ]
-            }
+            },
+            "artworkTemplate": "https://y.gtimg.cn/music/photo_new/T002R500x500M000{artwork}.jpg"
           },
           "timeoutSeconds": 10
         },
@@ -343,7 +346,8 @@
               "album": "album.name",
               "duration": "interval",
               "artwork": "album.mid",
-              "songmid": "mid"
+              "songmid": "mid",
+              "albumId": "album.mid"
             },
             "durationUnit": "seconds",
             "notes": [
@@ -379,7 +383,12 @@
               "singer": "creator.name",
               "artwork": "imgurl"
             },
-            "failure": {"code": "code", "codes": ["-3003"]}
+            "failure": {
+              "code": "code",
+              "codes": [
+                "-3003"
+              ]
+            }
           }
         },
         {
@@ -419,7 +428,8 @@
               "album": "album.name",
               "duration": "interval",
               "artwork": "album.mid",
-              "songmid": "mid"
+              "songmid": "mid",
+              "albumId": "album.mid"
             },
             "durationUnit": "seconds",
             "artworkTemplate": "https://y.gtimg.cn/music/photo_new/T002R300x300M000{artwork}.jpg",
@@ -542,7 +552,8 @@
               "album": "ALBUM",
               "duration": "DURATION",
               "artwork": "web_albumpic_short",
-              "songmid": "MUSICRID"
+              "songmid": "MUSICRID",
+              "albumId": "ALBUMID"
             },
             "durationUnit": "seconds",
             "notes": [
@@ -567,8 +578,8 @@
             "encoding": "utf8",
             "rformat": "json",
             "client": "kt",
-            "pn": "{pageIndex}",
-            "rn": "50",
+            "pn": "0",
+            "rn": "99",
             "vipver": "1",
             "mobi": "1",
             "show_copyright_off": "1",
@@ -584,7 +595,8 @@
               "album": "ALBUM",
               "duration": "DURATION",
               "artwork": "web_albumpic_short",
-              "songmid": "MUSICRID"
+              "songmid": "MUSICRID",
+              "albumId": "ALBUMID"
             },
             "durationUnit": "seconds",
             "notes": [
@@ -606,7 +618,7 @@
             "type": "rid_pic",
             "pictype": "500",
             "size": "500",
-            "rid": "{songId}"
+            "rid": "{songId|digits}"
           },
           "responseType": "text",
           "response": {
@@ -670,7 +682,7 @@
             "all": "{keyword}",
             "pn": "{pageIndex}",
             "rn": "{limit}",
-            "ft": "songlist",
+            "ft": "playlist",
             "cluster": "0",
             "strategy": "2012",
             "encoding": "utf8",
@@ -685,7 +697,7 @@
               "id": "playlistid",
               "name": "name",
               "singer": "nickname",
-              "artwork": "pic"
+              "artwork": "hts_pic || pic"
             },
             "durationUnit": "seconds"
           },
@@ -738,13 +750,13 @@
           "label": "歌词",
           "description": "H5 歌词接口：按音乐 id 返回逐行数组，时间单位是秒，文本在 lineLyric。",
           "method": "GET",
-          "url": "https://m.kuwo.cn/newh5/singles/songinfoandlrc",
+          "url": "https://www.kuwo.cn/openapi/v1/www/lyric/getlyric",
           "query": {
             "musicId": "{songmid|digits}",
             "httpsStatus": "1"
           },
           "headers": {
-            "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+            "User-Agent": "Mozilla/5.0",
             "Referer": "https://www.kuwo.cn/"
           },
           "responseType": "json",
@@ -763,7 +775,12 @@
               "时间字段是字符串形式的秒（如 \"4.41\"），由运行时折算成 [mm:ss.xx]。"
             ]
           },
-          "timeoutSeconds": 10
+          "timeoutSeconds": 10,
+          "notes": [
+            "m.kuwo.cn/newh5/singles/songinfoandlrc 已返回 status=301，改走 www.kuwo.cn/openapi/v1/www/lyric/getlyric。",
+            "歌单/搜索返回的 id 形如 MUSIC_118990，歌词接口只吃纯数字，用 {songmid|digits} 提取数字部分。",
+            "时间字段是字符串形式的秒（如 \"4.41\"），由运行时折算成 [mm:ss.xx]。"
+          ]
         }
       ],
       "leaderboards": [
@@ -907,7 +924,8 @@
               "singer": "artists[].name",
               "album": "album.name",
               "duration": "duration",
-              "songmid": "id"
+              "songmid": "id",
+              "albumId": "album.id"
             },
             "durationUnit": "milliseconds",
             "notes": [
@@ -966,7 +984,8 @@
               "album": "album.name",
               "duration": "duration",
               "artwork": "album.picUrl",
-              "songmid": "id"
+              "songmid": "id",
+              "albumId": "album.id"
             },
             "durationUnit": "milliseconds",
             "notes": [
@@ -1085,7 +1104,8 @@
               "album": "al.name",
               "duration": "dt",
               "artwork": "al.picUrl",
-              "songmid": "id"
+              "songmid": "id",
+              "albumId": "al.id"
             },
             "durationUnit": "milliseconds",
             "notes": [
@@ -1117,7 +1137,8 @@
               "album": "al.name",
               "duration": "dt",
               "artwork": "al.picUrl",
-              "songmid": "id"
+              "songmid": "id",
+              "albumId": "al.id"
             },
             "durationUnit": "milliseconds",
             "notes": [
@@ -1131,27 +1152,24 @@
         {
           "id": "lyric",
           "label": "歌词",
-          "description": "歌词接口：优先取逐字（YRC），没有时退回 LRC，并带翻译。",
+          "description": "明文歌词接口，按歌曲 id 取 LRC 与翻译。",
           "method": "GET",
           "url": "https://music.163.com/api/song/lyric",
           "query": {
             "id": "{id}",
             "lv": "1",
             "kv": "1",
-            "tv": "-1",
-            "yv": "-1"
+            "tv": "-1"
           },
           "responseType": "json",
           "response": {
             "fields": {
-              "lyric": "yrc.lyric || lrc.lyric",
+              "lyric": "lrc.lyric",
               "translation": "tlyric.lyric"
             },
             "durationUnit": "seconds",
             "notes": [
-              "yv=-1 才会返回 yrc（逐字）字段；`yrc.lyric || lrc.lyric` 表示有逐字用逐字，没有退回纯文本。",
-              "yrc 每行形如 `[起始毫秒,时长](字起始,字时长,0)字`，客户端解析器已按逐字处理。",
-              "tlyric.lyric 是翻译，可能为空。"
+              "lrc.lyric 是 LRC 文本，tlyric.lyric 是翻译，可能为空。"
             ]
           },
           "timeoutSeconds": 10
@@ -1253,7 +1271,8 @@
               "album": "AlbumName",
               "duration": "Duration",
               "artwork": "Image",
-              "songmid": "Audioid"
+              "songmid": "Audioid",
+              "albumId": "AlbumID"
             },
             "durationUnit": "seconds",
             "notes": [
@@ -1417,11 +1436,12 @@
             "fields": {
               "id": "hash",
               "hash": "hash",
-              "name": "filename",
+              "name": "songname || filename",
               "singer": "authors[].author_name",
               "duration": "duration",
               "artwork": "album_sizable_cover",
-              "songmid": "album_audio_id"
+              "songmid": "album_audio_id",
+              "albumId": "album_id"
             },
             "durationUnit": "seconds",
             "notes": [
@@ -1488,7 +1508,8 @@
               "singer": "authors[].author_name",
               "duration": "duration",
               "artwork": "album_sizable_cover",
-              "songmid": "album_audio_id"
+              "songmid": "album_audio_id",
+              "albumId": "album_id"
             },
             "durationUnit": "seconds",
             "notes": [
@@ -1658,7 +1679,8 @@
                 "singer": "related_info.artist_links[].name",
                 "album": "related_info.album_link.name",
                 "duration": "base_info.duration_ms",
-                "artwork": "display_info.cover_url.uri"
+                "artwork": "display_info.cover_url.uri",
+                "songmid": "base_info.id"
               },
               "durationUnit": "milliseconds",
               "artworkTemplate": "https://p3-luna.douyinpic.com/img/{artwork}~tplv-b829550vbb-resize:500:500.jpg",
@@ -1764,7 +1786,7 @@
           }
         },
         {
-          "id": "playlistDetail",
+          "id": "songListDetail",
           "label": "歌单详情",
           "description": "按歌单 id 取歌单名与曲目；公开歌单无需登录，单次 count=50 足够覆盖当前接口上限。",
           "method": "POST",
@@ -1776,7 +1798,7 @@
           "body": {
             "playlist_id": "{playlistId}",
             "count": "{limit}",
-            "cursor": "{cursor}"
+            "cursor": "{offset}"
           },
           "responseType": "json",
           "timeoutSeconds": 15,
@@ -1821,11 +1843,11 @@
           {
             "hosts": [],
             "idPatterns": [
-              "^(\\d{10,})$"
+              "^(\\d{16,20})$"
             ]
           }
         ],
-        "detail": "playlistDetail",
+        "detail": "songListDetail",
         "name": "playlist.title",
         "paging": {
           "pageParam": "cursor",
@@ -2091,7 +2113,8 @@
               "album": "album",
               "albumId": "albumId",
               "artwork": "albumImgs[2].img || albumImgs[1].img || albumImgs[0].img",
-              "songmid": "songId"
+              "songmid": "songId",
+              "duration": "length"
             }
           }
         },
@@ -2154,8 +2177,13 @@
       "playlist": {
         "links": [
           {
-            "hosts": ["h5app.kuwo.cn", "bodian.kuwo.cn"],
-            "idPatterns": ["[?&]playlistId=(\\d+)(?:[&#]|$)"]
+            "hosts": [
+              "h5app.kuwo.cn",
+              "bodian.kuwo.cn"
+            ],
+            "idPatterns": [
+              "[?&]playlistId=(\\d+)(?:[&#]|$)"
+            ]
           }
         ],
         "detail": "songListDetail",
@@ -2168,29 +2196,52 @@
       },
       "playlistVariants": [
         {
-          "links": [{
-            "hosts": ["h5app.kuwo.cn", "bodian.kuwo.cn"],
-            "idPatterns": ["^(?=[^#]*[?&]source(?:Type)?=4(?:[&#]|$))[^#]*[?&]playlistId=(\\d+)(?:[&#]|$)"]
-          }],
+          "links": [
+            {
+              "hosts": [
+                "h5app.kuwo.cn",
+                "bodian.kuwo.cn"
+              ],
+              "idPatterns": [
+                "^(?=[^#]*[?&]source(?:Type)?=4(?:[&#]|$))[^#]*[?&]playlistId=(\\d+)(?:[&#]|$)"
+              ]
+            }
+          ],
           "detail": "playlistTracks4",
           "nameCall": "playlistInfo4",
           "name": "data.name",
-          "paging": {"pageParam": "pn", "pageSize": 100, "maxPages": 100}
+          "paging": {
+            "pageParam": "pn",
+            "pageSize": 100,
+            "maxPages": 100
+          }
         },
         {
-          "links": [{
-            "hosts": ["h5app.kuwo.cn", "bodian.kuwo.cn"],
-            "idPatterns": ["^(?=[^#]*[?&]source(?:Type)?=5(?:[&#]|$))[^#]*[?&]playlistId=(\\d+)(?:[&#]|$)"]
-          }],
+          "links": [
+            {
+              "hosts": [
+                "h5app.kuwo.cn",
+                "bodian.kuwo.cn"
+              ],
+              "idPatterns": [
+                "^(?=[^#]*[?&]source(?:Type)?=5(?:[&#]|$))[^#]*[?&]playlistId=(\\d+)(?:[&#]|$)"
+              ]
+            }
+          ],
           "detail": "playlistTracks5",
           "nameCall": "playlistInfo5",
           "name": "data.name",
-          "paging": {"pageParam": "pn", "pageSize": 100, "maxPages": 100}
+          "paging": {
+            "pageParam": "pn",
+            "pageSize": 100,
+            "maxPages": 100
+          }
         }
       ],
       "artwork": {
         "hosts": [
-          "img1.kuwo.cn",
+          "kuwo.cn",
+          "kwcdn.kuwo.cn",
           "bodianimgcdn.kuwo.cn"
         ],
         "upgrades": [
@@ -2229,7 +2280,11 @@
             "durationUnit": "seconds",
             "failure": {
               "code": "code",
-              "codes": ["-10", "402", "407"]
+              "codes": [
+                "-10",
+                "402",
+                "407"
+              ]
             }
           }
         },
@@ -2305,7 +2360,11 @@
             },
             "failure": {
               "code": "code",
-              "codes": ["-10", "402", "407"]
+              "codes": [
+                "-10",
+                "402",
+                "407"
+              ]
             }
           }
         },
@@ -2356,7 +2415,11 @@
           "label": "分享歌单曲目（来源 4）",
           "method": "GET",
           "url": "/api/service/playlist/{playlistId|digits}/musicList",
-          "query": {"pn": "{page}", "rn": "{limit}", "source": "4"},
+          "query": {
+            "pn": "{page}",
+            "rn": "{limit}",
+            "source": "4"
+          },
           "response": {
             "listPath": "data.list",
             "fields": {
@@ -2378,14 +2441,20 @@
           "label": "分享歌单名称（来源 4）",
           "method": "GET",
           "url": "/api/service/playlist/info/{playlistId|digits}",
-          "query": {"source": "4"}
+          "query": {
+            "source": "4"
+          }
         },
         {
           "id": "playlistTracks5",
           "label": "分享歌单曲目（来源 5）",
           "method": "GET",
           "url": "/api/service/playlist/{playlistId|digits}/musicList",
-          "query": {"pn": "{page}", "rn": "{limit}", "source": "5"},
+          "query": {
+            "pn": "{page}",
+            "rn": "{limit}",
+            "source": "5"
+          },
           "response": {
             "listPath": "data.list",
             "fields": {
@@ -2407,19 +2476,29 @@
           "label": "分享歌单名称（来源 5）",
           "method": "GET",
           "url": "/api/service/playlist/info/{playlistId|digits}",
-          "query": {"source": "5"}
+          "query": {
+            "source": "5"
+          }
         },
         {
           "id": "playlistInfo",
           "label": "歌单名称",
           "method": "GET",
           "url": "/api/service/playlist/{playlistId|digits}/musicList",
-          "query": {"pn": "1", "rn": "1", "source": "5"},
-          "extract": {"sourceOffset": "data.pageNum"},
+          "query": {
+            "pn": "1",
+            "rn": "1",
+            "source": "5"
+          },
+          "extract": {
+            "sourceOffset": "data.pageNum"
+          },
           "then": {
             "method": "GET",
             "url": "/api/service/playlist/info/{playlistId|digits}",
-            "query": {"source": "{sourceOffset+4}"}
+            "query": {
+              "source": "{sourceOffset+4}"
+            }
           }
         },
         {
@@ -2562,7 +2641,9 @@
         "cid": "share.video.cid || cid"
       },
       "artwork": {
-        "hosts": ["hdslb.com"]
+        "hosts": [
+          "hdslb.com"
+        ]
       },
       "leaderboards": [
         {
@@ -2573,7 +2654,10 @@
       "playlist": {
         "links": [
           {
-            "hosts": ["space.bilibili.com", "www.bilibili.com"],
+            "hosts": [
+              "space.bilibili.com",
+              "www.bilibili.com"
+            ],
             "idPatterns": [
               "/lists/(\\d+)(?:/)?\\?[^#]*type=season",
               "/channel/collectiondetail\\?[^#]*sid=(\\d+)",
@@ -2588,7 +2672,11 @@
         {
           "links": [
             {
-              "hosts": ["space.bilibili.com", "www.bilibili.com", "m.bilibili.com"],
+              "hosts": [
+                "space.bilibili.com",
+                "www.bilibili.com",
+                "m.bilibili.com"
+              ],
               "idPatterns": [
                 "/favlist/?\\?[^#]*?\\bfid=(\\d+)",
                 "/medialist/play/ml(\\d+)",
@@ -2638,7 +2726,14 @@
             },
             "failure": {
               "code": "code",
-              "codes": ["-400", "-403", "-412", "-509", "-799", "-352"]
+              "codes": [
+                "-400",
+                "-403",
+                "-412",
+                "-509",
+                "-799",
+                "-352"
+              ]
             }
           }
         },
@@ -2730,7 +2825,18 @@
               "artwork": "cover",
               "songmid": "bvid"
             },
-            "failure": {"code": "code", "codes": ["-101", "-400", "-403", "-404", "-412", "11010", "11011"]}
+            "failure": {
+              "code": "code",
+              "codes": [
+                "-101",
+                "-400",
+                "-403",
+                "-404",
+                "-412",
+                "11010",
+                "11011"
+              ]
+            }
           }
         },
         {
@@ -2790,6 +2896,270 @@
                 "total": "data.page.count"
               }
             }
+          }
+        }
+      ]
+    },
+    {
+      "platform": "fivesing",
+      "name": "5sing原创音乐",
+      "shortName": "5sing",
+      "checkQuery": "银临 牵丝戏",
+      "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9d/80/11/9d80113c-50c4-e5a1-38f0-b9cff815ed12/AppIcon-0-0-1x_U007emarketing-0-6-0-0-85-220.png/128x128bb.jpg",
+      "baseUrl": "https://5sapi.kugou.com",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      "referer": "https://5sing.kugou.com/",
+      "notes": [
+        "使用 5sing 官方单级 HTTPS 域名 5sapi.kugou.com（匹配 *.kugou.com 证书，免登录免签名）。",
+        "支持歌曲与歌单搜索、公开歌单分享链接导入、原创/翻唱排行榜、单曲详情、动态歌词及歌曲评论；播放需另行导入支持 fivesing 的音源脚本。"
+      ],
+      "scriptFields": {
+        "songId": "songId || ID",
+        "songType": "SK || typeEname || type",
+        "singerId": "singerId || user.ID"
+      },
+      "artwork": {
+        "hosts": [
+          "wsingbssdl.kugou.com",
+          "5sstatic.kugou.com",
+          "wsing.bssdl.kugou.com"
+        ],
+        "upgrades": [
+          {
+            "pattern": "^https?://wsing\\.bssdl\\.kugou\\.com/",
+            "replace": "https://wsingbssdl.kugou.com/"
+          }
+        ]
+      },
+      "leaderboards": [
+        {
+          "id": "yc",
+          "name": "原创排行榜",
+          "coverUrl": "https://5sstatic.kugou.com/images/mobile_rank/2016-3-8/yc.png"
+        },
+        {
+          "id": "fc",
+          "name": "翻唱排行榜",
+          "coverUrl": "https://5sstatic.kugou.com/images/mobile_rank/2016-3-8/fc.png"
+        }
+      ],
+      "playlist": {
+        "links": [
+          {
+            "hosts": [
+              "5sing.kugou.com"
+            ],
+            "idPatterns": [
+              "[?&]id=([a-fA-F0-9]{24}|\\d+)",
+              "/dj/([a-fA-F0-9]{24}|\\d+)",
+              "/gd/(?:gdDetail|detail)/([a-fA-F0-9]{24}|\\d+)"
+            ]
+          }
+        ],
+        "detail": "songListDetail",
+        "nameCall": "playlistInfo",
+        "name": "data.T"
+      },
+      "calls": [
+        {
+          "id": "search",
+          "label": "搜索歌曲",
+          "description": "按关键词搜索 5sing 原创与翻唱作品。",
+          "method": "GET",
+          "url": "/go/search",
+          "query": {
+            "k": "{keyword}",
+            "t": "0",
+            "filterType": "0",
+            "ps": "{limit}",
+            "pn": "{page}",
+            "version": "6.6.72"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.songArray",
+            "fields": {
+              "id": "songId",
+              "name": "songName",
+              "singer": "singer || nickname",
+              "songmid": "songId",
+              "hash": "type"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "go/search 返回干净歌名，不带 <em> 高亮标签；type=1 为原创，type=2 为翻唱。"
+            ]
+          }
+        },
+        {
+          "id": "songDetail",
+          "label": "单曲详情",
+          "description": "按歌曲 ID 获取单曲详情、封面与歌手信息。",
+          "method": "GET",
+          "url": "/song/newget",
+          "query": {
+            "songid": "{songId}",
+            "songtype": "{hash}",
+            "version": "6.6.72"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data",
+            "fields": {
+              "id": "ID",
+              "name": "SN",
+              "singer": "user.NN",
+              "album": "albumName",
+              "artwork": "user.I",
+              "songmid": "ID",
+              "hash": "SK"
+            },
+            "durationUnit": "seconds"
+          }
+        },
+        {
+          "id": "lyric",
+          "label": "歌词",
+          "description": "获取 5sing 曲目内置动态 LRC 歌词。",
+          "method": "GET",
+          "url": "/song/newget",
+          "query": {
+            "songid": "{songId}",
+            "songtype": "{hash}",
+            "version": "6.6.72"
+          },
+          "responseType": "json",
+          "response": {
+            "fields": {
+              "lyric": "data.dynamicWords"
+            },
+            "durationUnit": "seconds",
+            "notes": [
+              "有动态歌词的曲目直接返回标准 LRC；未上传歌词时为空，客户端自动走跨平台歌词兜底。"
+            ]
+          }
+        },
+        {
+          "id": "rankSongs",
+          "label": "榜单歌曲",
+          "description": "获取 5sing 原创榜（yc）或翻唱榜（fc）歌曲列表。",
+          "method": "GET",
+          "url": "/rank/detail",
+          "query": {
+            "id": "{rankId}",
+            "pageindex": "{page}",
+            "pagesize": "{limit}",
+            "version": "6.6.72"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.songs",
+            "fields": {
+              "id": "ID",
+              "name": "SN",
+              "singer": "user.NN",
+              "artwork": "user.I",
+              "songmid": "ID",
+              "hash": "SK"
+            },
+            "durationUnit": "seconds"
+          }
+        },
+        {
+          "id": "songListSearch",
+          "label": "搜索歌单",
+          "description": "按关键词搜索 5sing 公开歌单。",
+          "method": "GET",
+          "url": "/go/search",
+          "query": {
+            "k": "{keyword}",
+            "t": "1",
+            "filterType": "0",
+            "ps": "{limit}",
+            "pn": "{page}",
+            "version": "6.6.72"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.songMenu",
+            "fields": {
+              "id": "listId",
+              "name": "listName",
+              "artwork": "url"
+            },
+            "durationUnit": "seconds"
+          }
+        },
+        {
+          "id": "songListDetail",
+          "label": "歌单曲目",
+          "description": "获取 5sing 歌单内的全部歌曲。",
+          "method": "GET",
+          "url": "/song/getSongListSong",
+          "query": {
+            "id": "{songListId}",
+            "version": "6.6.72"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data",
+            "fields": {
+              "id": "ID",
+              "name": "SN",
+              "singer": "user.NN",
+              "artwork": "P || user.I",
+              "songmid": "ID",
+              "hash": "SK"
+            },
+            "durationUnit": "seconds"
+          }
+        },
+        {
+          "id": "playlistInfo",
+          "label": "歌单信息",
+          "description": "获取 5sing 歌单标题、创建者与封面。",
+          "method": "GET",
+          "url": "/song/getsonglist",
+          "query": {
+            "id": "{playlistId}",
+            "version": "6.6.72"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data",
+            "fields": {
+              "id": "ID",
+              "name": "T",
+              "singer": "user.NN",
+              "artwork": "P"
+            },
+            "durationUnit": "seconds"
+          }
+        },
+        {
+          "id": "comments",
+          "label": "歌曲评论",
+          "description": "获取 5sing 歌曲评论列表。",
+          "method": "GET",
+          "url": "/song/comment",
+          "query": {
+            "songid": "{songId}",
+            "songtype": "{hash}",
+            "pageindex": "1",
+            "pagesize": "{limit}",
+            "version": "6.6.72"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data",
+            "fields": {
+              "id": "ID",
+              "author": "user.NN",
+              "avatar": "user.I",
+              "content": "C",
+              "time": "CT"
+            },
+            "durationUnit": "seconds"
           }
         }
       ]

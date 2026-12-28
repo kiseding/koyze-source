@@ -32,8 +32,13 @@
     "playlist": {
       "links": [
         {
-          "hosts": ["h5app.kuwo.cn", "bodian.kuwo.cn"],
-          "idPatterns": ["[?&]playlistId=(\\d+)(?:[&#]|$)"]
+          "hosts": [
+            "h5app.kuwo.cn",
+            "bodian.kuwo.cn"
+          ],
+          "idPatterns": [
+            "[?&]playlistId=(\\d+)(?:[&#]|$)"
+          ]
         }
       ],
       "detail": "songListDetail",
@@ -46,29 +51,52 @@
     },
     "playlistVariants": [
       {
-        "links": [{
-          "hosts": ["h5app.kuwo.cn", "bodian.kuwo.cn"],
-          "idPatterns": ["^(?=[^#]*[?&]source(?:Type)?=4(?:[&#]|$))[^#]*[?&]playlistId=(\\d+)(?:[&#]|$)"]
-        }],
+        "links": [
+          {
+            "hosts": [
+              "h5app.kuwo.cn",
+              "bodian.kuwo.cn"
+            ],
+            "idPatterns": [
+              "^(?=[^#]*[?&]source(?:Type)?=4(?:[&#]|$))[^#]*[?&]playlistId=(\\d+)(?:[&#]|$)"
+            ]
+          }
+        ],
         "detail": "playlistTracks4",
         "nameCall": "playlistInfo4",
         "name": "data.name",
-        "paging": {"pageParam": "pn", "pageSize": 100, "maxPages": 100}
+        "paging": {
+          "pageParam": "pn",
+          "pageSize": 100,
+          "maxPages": 100
+        }
       },
       {
-        "links": [{
-          "hosts": ["h5app.kuwo.cn", "bodian.kuwo.cn"],
-          "idPatterns": ["^(?=[^#]*[?&]source(?:Type)?=5(?:[&#]|$))[^#]*[?&]playlistId=(\\d+)(?:[&#]|$)"]
-        }],
+        "links": [
+          {
+            "hosts": [
+              "h5app.kuwo.cn",
+              "bodian.kuwo.cn"
+            ],
+            "idPatterns": [
+              "^(?=[^#]*[?&]source(?:Type)?=5(?:[&#]|$))[^#]*[?&]playlistId=(\\d+)(?:[&#]|$)"
+            ]
+          }
+        ],
         "detail": "playlistTracks5",
         "nameCall": "playlistInfo5",
         "name": "data.name",
-        "paging": {"pageParam": "pn", "pageSize": 100, "maxPages": 100}
+        "paging": {
+          "pageParam": "pn",
+          "pageSize": 100,
+          "maxPages": 100
+        }
       }
     ],
     "artwork": {
       "hosts": [
-        "img1.kuwo.cn",
+        "kuwo.cn",
+        "kwcdn.kuwo.cn",
         "bodianimgcdn.kuwo.cn"
       ],
       "upgrades": [
@@ -107,7 +135,11 @@
           "durationUnit": "seconds",
           "failure": {
             "code": "code",
-            "codes": ["-10", "402", "407"]
+            "codes": [
+              "-10",
+              "402",
+              "407"
+            ]
           }
         }
       },
@@ -183,7 +215,11 @@
           },
           "failure": {
             "code": "code",
-            "codes": ["-10", "402", "407"]
+            "codes": [
+              "-10",
+              "402",
+              "407"
+            ]
           }
         }
       },
@@ -234,7 +270,11 @@
         "label": "分享歌单曲目（来源 4）",
         "method": "GET",
         "url": "/api/service/playlist/{playlistId|digits}/musicList",
-        "query": {"pn": "{page}", "rn": "{limit}", "source": "4"},
+        "query": {
+          "pn": "{page}",
+          "rn": "{limit}",
+          "source": "4"
+        },
         "response": {
           "listPath": "data.list",
           "fields": {
@@ -256,14 +296,20 @@
         "label": "分享歌单名称（来源 4）",
         "method": "GET",
         "url": "/api/service/playlist/info/{playlistId|digits}",
-        "query": {"source": "4"}
+        "query": {
+          "source": "4"
+        }
       },
       {
         "id": "playlistTracks5",
         "label": "分享歌单曲目（来源 5）",
         "method": "GET",
         "url": "/api/service/playlist/{playlistId|digits}/musicList",
-        "query": {"pn": "{page}", "rn": "{limit}", "source": "5"},
+        "query": {
+          "pn": "{page}",
+          "rn": "{limit}",
+          "source": "5"
+        },
         "response": {
           "listPath": "data.list",
           "fields": {
@@ -285,19 +331,29 @@
         "label": "分享歌单名称（来源 5）",
         "method": "GET",
         "url": "/api/service/playlist/info/{playlistId|digits}",
-        "query": {"source": "5"}
+        "query": {
+          "source": "5"
+        }
       },
       {
         "id": "playlistInfo",
         "label": "歌单名称",
         "method": "GET",
         "url": "/api/service/playlist/{playlistId|digits}/musicList",
-        "query": {"pn": "1", "rn": "1", "source": "5"},
-        "extract": {"sourceOffset": "data.pageNum"},
+        "query": {
+          "pn": "1",
+          "rn": "1",
+          "source": "5"
+        },
+        "extract": {
+          "sourceOffset": "data.pageNum"
+        },
         "then": {
           "method": "GET",
           "url": "/api/service/playlist/info/{playlistId|digits}",
-          "query": {"source": "{sourceOffset+4}"}
+          "query": {
+            "source": "{sourceOffset+4}"
+          }
         }
       },
       {

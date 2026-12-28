@@ -130,7 +130,8 @@
               "singer": "related_info.artist_links[].name",
               "album": "related_info.album_link.name",
               "duration": "base_info.duration_ms",
-              "artwork": "display_info.cover_url.uri"
+              "artwork": "display_info.cover_url.uri",
+              "songmid": "base_info.id"
             },
             "durationUnit": "milliseconds",
             "artworkTemplate": "https://p3-luna.douyinpic.com/img/{artwork}~tplv-b829550vbb-resize:500:500.jpg",
@@ -236,7 +237,7 @@
         }
       },
       {
-        "id": "playlistDetail",
+        "id": "songListDetail",
         "label": "歌单详情",
         "description": "按歌单 id 取歌单名与曲目；公开歌单无需登录，单次 count=50 足够覆盖当前接口上限。",
         "method": "POST",
@@ -248,7 +249,7 @@
         "body": {
           "playlist_id": "{playlistId}",
           "count": "{limit}",
-          "cursor": "{cursor}"
+          "cursor": "{offset}"
         },
         "responseType": "json",
         "timeoutSeconds": 15,
@@ -293,11 +294,11 @@
         {
           "hosts": [],
           "idPatterns": [
-            "^(\\d{10,})$"
+            "^(\\d{16,20})$"
           ]
         }
       ],
-      "detail": "playlistDetail",
+      "detail": "songListDetail",
       "name": "playlist.title",
       "paging": {
         "pageParam": "cursor",

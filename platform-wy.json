@@ -106,7 +106,8 @@
             "singer": "artists[].name",
             "album": "album.name",
             "duration": "duration",
-            "songmid": "id"
+            "songmid": "id",
+            "albumId": "album.id"
           },
           "durationUnit": "milliseconds",
           "notes": [
@@ -165,7 +166,8 @@
             "album": "album.name",
             "duration": "duration",
             "artwork": "album.picUrl",
-            "songmid": "id"
+            "songmid": "id",
+            "albumId": "album.id"
           },
           "durationUnit": "milliseconds",
           "notes": [
@@ -284,7 +286,8 @@
             "album": "al.name",
             "duration": "dt",
             "artwork": "al.picUrl",
-            "songmid": "id"
+            "songmid": "id",
+            "albumId": "al.id"
           },
           "durationUnit": "milliseconds",
           "notes": [
@@ -316,7 +319,8 @@
             "album": "al.name",
             "duration": "dt",
             "artwork": "al.picUrl",
-            "songmid": "id"
+            "songmid": "id",
+            "albumId": "al.id"
           },
           "durationUnit": "milliseconds",
           "notes": [

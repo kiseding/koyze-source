@@ -256,7 +256,8 @@
             "album": "album",
             "albumId": "albumId",
             "artwork": "albumImgs[2].img || albumImgs[1].img || albumImgs[0].img",
-            "songmid": "songId"
+            "songmid": "songId",
+            "duration": "length"
           }
         }
       },

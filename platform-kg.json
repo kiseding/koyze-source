@@ -95,7 +95,8 @@
             "album": "AlbumName",
             "duration": "Duration",
             "artwork": "Image",
-            "songmid": "Audioid"
+            "songmid": "Audioid",
+            "albumId": "AlbumID"
           },
           "durationUnit": "seconds",
           "notes": [
@@ -259,11 +260,12 @@
           "fields": {
             "id": "hash",
             "hash": "hash",
-            "name": "filename",
+            "name": "songname || filename",
             "singer": "authors[].author_name",
             "duration": "duration",
             "artwork": "album_sizable_cover",
-            "songmid": "album_audio_id"
+            "songmid": "album_audio_id",
+            "albumId": "album_id"
           },
           "durationUnit": "seconds",
           "notes": [
@@ -330,7 +332,8 @@
             "singer": "authors[].author_name",
             "duration": "duration",
             "artwork": "album_sizable_cover",
-            "songmid": "album_audio_id"
+            "songmid": "album_audio_id",
+            "albumId": "album_id"
           },
           "durationUnit": "seconds",
           "notes": [

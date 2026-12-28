@@ -1,0 +1,268 @@
+{
+  "format": "koyze-platform-api/1",
+  "configUrl": "https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-fivesing.json",
+  "platform": {
+    "platform": "fivesing",
+    "name": "5sing原创音乐",
+    "shortName": "5sing",
+    "checkQuery": "银临 牵丝戏",
+    "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9d/80/11/9d80113c-50c4-e5a1-38f0-b9cff815ed12/AppIcon-0-0-1x_U007emarketing-0-6-0-0-85-220.png/128x128bb.jpg",
+    "baseUrl": "https://5sapi.kugou.com",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "referer": "https://5sing.kugou.com/",
+    "notes": [
+      "使用 5sing 官方单级 HTTPS 域名 5sapi.kugou.com（匹配 *.kugou.com 证书，免登录免签名）。",
+      "支持歌曲与歌单搜索、公开歌单分享链接导入、原创/翻唱排行榜、单曲详情、动态歌词及歌曲评论；播放需另行导入支持 fivesing 的音源脚本。"
+    ],
+    "scriptFields": {
+      "songId": "songId || ID",
+      "songType": "SK || typeEname || type",
+      "singerId": "singerId || user.ID"
+    },
+    "artwork": {
+      "hosts": [
+        "wsingbssdl.kugou.com",
+        "5sstatic.kugou.com",
+        "wsing.bssdl.kugou.com"
+      ],
+      "upgrades": [
+        {
+          "pattern": "^https?://wsing\\.bssdl\\.kugou\\.com/",
+          "replace": "https://wsingbssdl.kugou.com/"
+        }
+      ]
+    },
+    "leaderboards": [
+      {
+        "id": "yc",
+        "name": "原创排行榜",
+        "coverUrl": "https://5sstatic.kugou.com/images/mobile_rank/2016-3-8/yc.png"
+      },
+      {
+        "id": "fc",
+        "name": "翻唱排行榜",
+        "coverUrl": "https://5sstatic.kugou.com/images/mobile_rank/2016-3-8/fc.png"
+      }
+    ],
+    "playlist": {
+      "links": [
+        {
+          "hosts": [
+            "5sing.kugou.com"
+          ],
+          "idPatterns": [
+            "[?&]id=([a-fA-F0-9]{24}|\\d+)",
+            "/dj/([a-fA-F0-9]{24}|\\d+)",
+            "/gd/(?:gdDetail|detail)/([a-fA-F0-9]{24}|\\d+)"
+          ]
+        }
+      ],
+      "detail": "songListDetail",
+      "nameCall": "playlistInfo",
+      "name": "data.T"
+    },
+    "calls": [
+      {
+        "id": "search",
+        "label": "搜索歌曲",
+        "description": "按关键词搜索 5sing 原创与翻唱作品。",
+        "method": "GET",
+        "url": "/go/search",
+        "query": {
+          "k": "{keyword}",
+          "t": "0",
+          "filterType": "0",
+          "ps": "{limit}",
+          "pn": "{page}",
+          "version": "6.6.72"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.songArray",
+          "fields": {
+            "id": "songId",
+            "name": "songName",
+            "singer": "singer || nickname",
+            "songmid": "songId",
+            "hash": "type"
+          },
+          "durationUnit": "seconds",
+          "notes": [
+            "go/search 返回干净歌名，不带 <em> 高亮标签；type=1 为原创，type=2 为翻唱。"
+          ]
+        }
+      },
+      {
+        "id": "songDetail",
+        "label": "单曲详情",
+        "description": "按歌曲 ID 获取单曲详情、封面与歌手信息。",
+        "method": "GET",
+        "url": "/song/newget",
+        "query": {
+          "songid": "{songId}",
+          "songtype": "{hash}",
+          "version": "6.6.72"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data",
+          "fields": {
+            "id": "ID",
+            "name": "SN",
+            "singer": "user.NN",
+            "album": "albumName",
+            "artwork": "user.I",
+            "songmid": "ID",
+            "hash": "SK"
+          },
+          "durationUnit": "seconds"
+        }
+      },
+      {
+        "id": "lyric",
+        "label": "歌词",
+        "description": "获取 5sing 曲目内置动态 LRC 歌词。",
+        "method": "GET",
+        "url": "/song/newget",
+        "query": {
+          "songid": "{songId}",
+          "songtype": "{hash}",
+          "version": "6.6.72"
+        },
+        "responseType": "json",
+        "response": {
+          "fields": {
+            "lyric": "data.dynamicWords"
+          },
+          "durationUnit": "seconds",
+          "notes": [
+            "有动态歌词的曲目直接返回标准 LRC；未上传歌词时为空，客户端自动走跨平台歌词兜底。"
+          ]
+        }
+      },
+      {
+        "id": "rankSongs",
+        "label": "榜单歌曲",
+        "description": "获取 5sing 原创榜（yc）或翻唱榜（fc）歌曲列表。",
+        "method": "GET",
+        "url": "/rank/detail",
+        "query": {
+          "id": "{rankId}",
+          "pageindex": "{page}",
+          "pagesize": "{limit}",
+          "version": "6.6.72"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.songs",
+          "fields": {
+            "id": "ID",
+            "name": "SN",
+            "singer": "user.NN",
+            "artwork": "user.I",
+            "songmid": "ID",
+            "hash": "SK"
+          },
+          "durationUnit": "seconds"
+        }
+      },
+      {
+        "id": "songListSearch",
+        "label": "搜索歌单",
+        "description": "按关键词搜索 5sing 公开歌单。",
+        "method": "GET",
+        "url": "/go/search",
+        "query": {
+          "k": "{keyword}",
+          "t": "1",
+          "filterType": "0",
+          "ps": "{limit}",
+          "pn": "{page}",
+          "version": "6.6.72"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.songMenu",
+          "fields": {
+            "id": "listId",
+            "name": "listName",
+            "artwork": "url"
+          },
+          "durationUnit": "seconds"
+        }
+      },
+      {
+        "id": "songListDetail",
+        "label": "歌单曲目",
+        "description": "获取 5sing 歌单内的全部歌曲。",
+        "method": "GET",
+        "url": "/song/getSongListSong",
+        "query": {
+          "id": "{songListId}",
+          "version": "6.6.72"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data",
+          "fields": {
+            "id": "ID",
+            "name": "SN",
+            "singer": "user.NN",
+            "artwork": "P || user.I",
+            "songmid": "ID",
+            "hash": "SK"
+          },
+          "durationUnit": "seconds"
+        }
+      },
+      {
+        "id": "playlistInfo",
+        "label": "歌单信息",
+        "description": "获取 5sing 歌单标题、创建者与封面。",
+        "method": "GET",
+        "url": "/song/getsonglist",
+        "query": {
+          "id": "{playlistId}",
+          "version": "6.6.72"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data",
+          "fields": {
+            "id": "ID",
+            "name": "T",
+            "singer": "user.NN",
+            "artwork": "P"
+          },
+          "durationUnit": "seconds"
+        }
+      },
+      {
+        "id": "comments",
+        "label": "歌曲评论",
+        "description": "获取 5sing 歌曲评论列表。",
+        "method": "GET",
+        "url": "/song/comment",
+        "query": {
+          "songid": "{songId}",
+          "songtype": "{hash}",
+          "pageindex": "1",
+          "pagesize": "{limit}",
+          "version": "6.6.72"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data",
+          "fields": {
+            "id": "ID",
+            "author": "user.NN",
+            "avatar": "user.I",
+            "content": "C",
+            "time": "CT"
+          },
+          "durationUnit": "seconds"
+        }
+      }
+    ]
+  }
+}

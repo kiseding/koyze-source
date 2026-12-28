@@ -103,7 +103,8 @@
             "album": "ALBUM",
             "duration": "DURATION",
             "artwork": "web_albumpic_short",
-            "songmid": "MUSICRID"
+            "songmid": "MUSICRID",
+            "albumId": "ALBUMID"
           },
           "durationUnit": "seconds",
           "notes": [
@@ -128,8 +129,8 @@
           "encoding": "utf8",
           "rformat": "json",
           "client": "kt",
-          "pn": "{pageIndex}",
-          "rn": "50",
+          "pn": "0",
+          "rn": "99",
           "vipver": "1",
           "mobi": "1",
           "show_copyright_off": "1",
@@ -145,7 +146,8 @@
             "album": "ALBUM",
             "duration": "DURATION",
             "artwork": "web_albumpic_short",
-            "songmid": "MUSICRID"
+            "songmid": "MUSICRID",
+            "albumId": "ALBUMID"
           },
           "durationUnit": "seconds",
           "notes": [
@@ -167,7 +169,7 @@
           "type": "rid_pic",
           "pictype": "500",
           "size": "500",
-          "rid": "{songId}"
+          "rid": "{songId|digits}"
         },
         "responseType": "text",
         "response": {
@@ -231,7 +233,7 @@
           "all": "{keyword}",
           "pn": "{pageIndex}",
           "rn": "{limit}",
-          "ft": "songlist",
+          "ft": "playlist",
           "cluster": "0",
           "strategy": "2012",
           "encoding": "utf8",
@@ -246,7 +248,7 @@
             "id": "playlistid",
             "name": "name",
             "singer": "nickname",
-            "artwork": "pic"
+            "artwork": "hts_pic || pic"
           },
           "durationUnit": "seconds"
         },
@@ -299,13 +301,13 @@
         "label": "歌词",
         "description": "H5 歌词接口：按音乐 id 返回逐行数组，时间单位是秒，文本在 lineLyric。",
         "method": "GET",
-        "url": "https://m.kuwo.cn/newh5/singles/songinfoandlrc",
+        "url": "https://www.kuwo.cn/openapi/v1/www/lyric/getlyric",
         "query": {
           "musicId": "{songmid|digits}",
           "httpsStatus": "1"
         },
         "headers": {
-          "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+          "User-Agent": "Mozilla/5.0",
           "Referer": "https://www.kuwo.cn/"
         },
         "responseType": "json",
@@ -324,7 +326,12 @@
             "时间字段是字符串形式的秒（如 \"4.41\"），由运行时折算成 [mm:ss.xx]。"
           ]
         },
-        "timeoutSeconds": 10
+        "timeoutSeconds": 10,
+        "notes": [
+          "m.kuwo.cn/newh5/singles/songinfoandlrc 已返回 status=301，改走 www.kuwo.cn/openapi/v1/www/lyric/getlyric。",
+          "歌单/搜索返回的 id 形如 MUSIC_118990，歌词接口只吃纯数字，用 {songmid|digits} 提取数字部分。",
+          "时间字段是字符串形式的秒（如 \"4.41\"），由运行时折算成 [mm:ss.xx]。"
+        ]
       }
     ],
     "leaderboards": [

@@ -59,8 +59,9 @@ https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/qdy/la
 | 咪咕音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-mg.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-mg.json |
 | 波点音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bodian.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bodian.json |
 | 哔哩哔哩 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bilibili.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bilibili.json |
+| 5sing原创音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-fivesing.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-fivesing.json |
 
-八个平台都在 `checkQuery` 中指定音源检测的首选搜索词。检测只覆盖已导入音源脚本声明支持的平台和音质，搜到样本不保证能播放。
+九个平台都在 `checkQuery` 中指定音源检测的首选搜索词。检测只覆盖已导入音源脚本声明支持的平台和音质，搜到样本不保证能播放。
 
 QQ 音乐和网易云音乐支持歌单搜索、查看曲目和链接导入。支持 `playlist.useForSearch` 的客户端在网易云搜索页也会批量读取歌单曲目。旧版客户端可能只显示前 10 首，可以用分享链接导入完整歌单。
 
@@ -70,7 +71,9 @@ QQ 音乐和网易云音乐支持歌单搜索、查看曲目和链接导入。�
 
 哔哩哔哩支持音乐区视频搜索、排行榜、相关视频、评论和 UP 主公开合集链接导入。支持 `playlistVariants` 的客户端还可以导入公开收藏夹（如空间中带 `favlist?fid=` 的链接），每次最多读取 100 页，每页 20 项。失效、不可见或缺少 BV 号的条目可能缺失。歌手栏显示 UP 主，播放需另行导入支持 `bilibili` 的音源脚本。
 
-八平台合并包（一次导入全部，沿用原链接）
+5sing原创音乐（`fivesing`）支持歌曲和歌单搜索、公开歌单分享链接导入、原创/翻唱排行榜、单曲详情、动态 LRC 歌词和歌曲评论，走官方单级 HTTPS 域名 `5sapi.kugou.com`。播放需另行导入支持 `fivesing` 的音源脚本。
+
+九平台合并包（一次导入全部，沿用原链接）
 
 原始链接
 https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platforms-five-bundle.json

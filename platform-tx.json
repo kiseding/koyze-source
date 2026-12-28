@@ -83,7 +83,8 @@
             "album": "albumname",
             "duration": "interval",
             "artwork": "albummid",
-            "songmid": "songmid"
+            "songmid": "songmid",
+            "albumId": "albummid"
           },
           "durationUnit": "seconds",
           "notes": [
@@ -139,7 +140,8 @@
             "album": "albumname",
             "duration": "interval",
             "artwork": "albummid",
-            "songmid": "songmid"
+            "songmid": "songmid",
+            "albumId": "albummid"
           },
           "durationUnit": "seconds",
           "notes": [
@@ -152,7 +154,8 @@
             "codes": [
               "10"
             ]
-          }
+          },
+          "artworkTemplate": "https://y.gtimg.cn/music/photo_new/T002R500x500M000{artwork}.jpg"
         },
         "timeoutSeconds": 10
       },
@@ -341,7 +344,8 @@
             "album": "album.name",
             "duration": "interval",
             "artwork": "album.mid",
-            "songmid": "mid"
+            "songmid": "mid",
+            "albumId": "album.mid"
           },
           "durationUnit": "seconds",
           "notes": [
@@ -377,7 +381,12 @@
             "singer": "creator.name",
             "artwork": "imgurl"
           },
-          "failure": {"code": "code", "codes": ["-3003"]}
+          "failure": {
+            "code": "code",
+            "codes": [
+              "-3003"
+            ]
+          }
         }
       },
       {
@@ -417,7 +426,8 @@
             "album": "album.name",
             "duration": "interval",
             "artwork": "album.mid",
-            "songmid": "mid"
+            "songmid": "mid",
+            "albumId": "album.mid"
           },
           "durationUnit": "seconds",
           "artworkTemplate": "https://y.gtimg.cn/music/photo_new/T002R300x300M000{artwork}.jpg",
