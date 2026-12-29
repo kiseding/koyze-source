@@ -119,6 +119,35 @@
         "timeoutSeconds": 10
       },
       {
+        "id": "artistSearch",
+        "label": "搜索歌手头像",
+        "description": "按歌手名搜索歌手，返回歌手头像。",
+        "method": "GET",
+        "url": "https://search.kuwo.cn/r.s",
+        "query": {
+          "client": "kt",
+          "all": "{keyword}",
+          "pn": "0",
+          "rn": "{limit}",
+          "ft": "artist",
+          "encoding": "utf8",
+          "rformat": "json",
+          "mobi": "1"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "abslist",
+          "fields": {
+            "id": "ARTISTID",
+            "name": "ARTIST",
+            "avatar": "hts_PICPATH || PICPATH"
+          },
+          "durationUnit": "seconds",
+          "artworkTemplate": "https://img2.kuwo.cn/star/starheads/{artwork}"
+        },
+        "timeoutSeconds": 8
+      },
+      {
         "id": "album",
         "label": "专辑曲目",
         "description": "按专辑 id 取曲目，固定每页 50 首翻页。",

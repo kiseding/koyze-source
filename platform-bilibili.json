@@ -20,7 +20,9 @@
       "cid": "share.video.cid || cid"
     },
     "artwork": {
-      "hosts": ["hdslb.com"]
+      "hosts": [
+        "hdslb.com"
+      ]
     },
     "leaderboards": [
       {
@@ -31,7 +33,10 @@
     "playlist": {
       "links": [
         {
-          "hosts": ["space.bilibili.com", "www.bilibili.com"],
+          "hosts": [
+            "space.bilibili.com",
+            "www.bilibili.com"
+          ],
           "idPatterns": [
             "/lists/(\\d+)(?:/)?\\?[^#]*type=season",
             "/channel/collectiondetail\\?[^#]*sid=(\\d+)",
@@ -46,7 +51,11 @@
       {
         "links": [
           {
-            "hosts": ["space.bilibili.com", "www.bilibili.com", "m.bilibili.com"],
+            "hosts": [
+              "space.bilibili.com",
+              "www.bilibili.com",
+              "m.bilibili.com"
+            ],
             "idPatterns": [
               "/favlist/?\\?[^#]*?\\bfid=(\\d+)",
               "/medialist/play/ml(\\d+)",
@@ -96,9 +105,43 @@
           },
           "failure": {
             "code": "code",
-            "codes": ["-400", "-403", "-412", "-509", "-799", "-352"]
+            "codes": [
+              "-400",
+              "-403",
+              "-412",
+              "-509",
+              "-799",
+              "-352"
+            ]
           }
         }
+      },
+      {
+        "id": "artistSearch",
+        "label": "搜索音乐人头像",
+        "description": "按名称搜索 B 站 UP 主信息，提取头像。",
+        "method": "GET",
+        "url": "https://app.bilibili.com/x/v2/search/type",
+        "query": {
+          "keyword": "{keyword}",
+          "type": "2",
+          "pn": "1",
+          "ps": "{limit}",
+          "mobi_app": "android",
+          "platform": "android",
+          "build": "8000000"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.items",
+          "fields": {
+            "id": "param",
+            "name": "title",
+            "avatar": "cover"
+          },
+          "durationUnit": "seconds"
+        },
+        "timeoutSeconds": 8
       },
       {
         "id": "songDetail",
@@ -188,7 +231,18 @@
             "artwork": "cover",
             "songmid": "bvid"
           },
-          "failure": {"code": "code", "codes": ["-101", "-400", "-403", "-404", "-412", "11010", "11011"]}
+          "failure": {
+            "code": "code",
+            "codes": [
+              "-101",
+              "-400",
+              "-403",
+              "-404",
+              "-412",
+              "11010",
+              "11011"
+            ]
+          }
         }
       },
       {

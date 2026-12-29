@@ -88,6 +88,29 @@
         }
       },
       {
+        "id": "artistSearch",
+        "label": "搜索歌手头像",
+        "description": "按歌手名搜索歌曲并提取 singerList 中的真实歌手头像。",
+        "method": "GET",
+        "url": "/pc/resource/song/item/search/v1.0",
+        "query": {
+          "text": "{keyword}",
+          "pageNo": "1",
+          "pageSize": "{limit}"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "[].singerList[]",
+          "fields": {
+            "id": "id",
+            "name": "name",
+            "avatar": "img"
+          },
+          "durationUnit": "seconds"
+        },
+        "timeoutSeconds": 8
+      },
+      {
         "id": "songDetail",
         "label": "歌曲详情",
         "method": "GET",

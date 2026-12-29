@@ -145,6 +145,29 @@
         }
       },
       {
+        "id": "artistSearch",
+        "label": "搜索歌手头像",
+        "description": "按歌手名搜索歌手列表，返回高清歌手头像。",
+        "method": "GET",
+        "url": "/api/search/artist/list",
+        "query": {
+          "keyword": "{keyword}",
+          "pn": "0",
+          "rn": "{limit}"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.resultList",
+          "fields": {
+            "id": "artistId",
+            "name": "name",
+            "avatar": "pic"
+          },
+          "durationUnit": "seconds"
+        },
+        "timeoutSeconds": 8
+      },
+      {
         "id": "songDetail",
         "label": "歌曲详情",
         "method": "GET",

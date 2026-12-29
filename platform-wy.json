@@ -119,6 +119,31 @@
         "timeoutSeconds": 10
       },
       {
+        "id": "artistSearch",
+        "label": "搜索歌手头像",
+        "description": "公开明文搜索接口（type=100），按歌手名返回歌手与头像。",
+        "method": "GET",
+        "url": "https://music.163.com/api/search/get/web",
+        "query": {
+          "s": "{keyword}",
+          "type": "100",
+          "offset": "0",
+          "total": "true",
+          "limit": "{limit}"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "result.artists",
+          "fields": {
+            "id": "id",
+            "name": "name",
+            "avatar": "img1v1Url || picUrl"
+          },
+          "durationUnit": "seconds"
+        },
+        "timeoutSeconds": 8
+      },
+      {
         "id": "rankCategories",
         "label": "榜单分类",
         "description": "取官方榜单目录（约 60 个），返回 id、名称与封面。",

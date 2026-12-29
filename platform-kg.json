@@ -110,6 +110,41 @@
         "timeoutSeconds": 10
       },
       {
+        "id": "artistSearch",
+        "label": "搜索歌手头像",
+        "description": "第一步按歌手名查 singerid，第二步查歌手详情取高清头像。",
+        "method": "GET",
+        "url": "https://mobiles.kugou.com/api/v3/search/singer",
+        "query": {
+          "keyword": "{keyword}",
+          "page": "1",
+          "pagesize": "{limit}"
+        },
+        "responseType": "json",
+        "timeoutSeconds": 8,
+        "extract": {
+          "singerId": "data[0].singerid"
+        },
+        "then": {
+          "method": "GET",
+          "url": "https://mobiles.kugou.com/api/v3/singer/info",
+          "query": {
+            "singerid": "{singerId}"
+          },
+          "responseType": "json",
+          "timeoutSeconds": 8,
+          "response": {
+            "listPath": "",
+            "fields": {
+              "id": "data.singerid",
+              "name": "data.singername",
+              "avatar": "data.imgurl"
+            },
+            "durationUnit": "seconds"
+          }
+        }
+      },
+      {
         "id": "album",
         "label": "专辑曲目",
         "description": "一次返回整张专辑的曲目，顺序即专辑顺序。",

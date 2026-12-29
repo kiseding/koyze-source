@@ -98,6 +98,32 @@
         "timeoutSeconds": 10
       },
       {
+        "id": "artistSearch",
+        "label": "搜索歌手头像",
+        "description": "通过 smartbox 联想接口按歌手名取歌手 mid，拼 800x800 歌手头像。",
+        "method": "GET",
+        "url": "https://c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg",
+        "query": {
+          "is_xml": "0",
+          "key": "{keyword}",
+          "format": "json",
+          "platform": "yqq",
+          "needNewCode": "0"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.singer.itemlist",
+          "fields": {
+            "id": "id",
+            "name": "name",
+            "avatar": "mid"
+          },
+          "durationUnit": "seconds",
+          "artworkTemplate": "https://y.gtimg.cn/music/photo_new/T001R800x800M000{artwork}.jpg"
+        },
+        "timeoutSeconds": 8
+      },
+      {
         "id": "suggestions",
         "label": "搜索联想",
         "description": "首页搜索框的联想词，按歌曲、歌手、专辑分组。",

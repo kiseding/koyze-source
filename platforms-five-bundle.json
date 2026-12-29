@@ -100,6 +100,32 @@
           "timeoutSeconds": 10
         },
         {
+          "id": "artistSearch",
+          "label": "搜索歌手头像",
+          "description": "通过 smartbox 联想接口按歌手名取歌手 mid，拼 800x800 歌手头像。",
+          "method": "GET",
+          "url": "https://c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg",
+          "query": {
+            "is_xml": "0",
+            "key": "{keyword}",
+            "format": "json",
+            "platform": "yqq",
+            "needNewCode": "0"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.singer.itemlist",
+            "fields": {
+              "id": "id",
+              "name": "name",
+              "avatar": "mid"
+            },
+            "durationUnit": "seconds",
+            "artworkTemplate": "https://y.gtimg.cn/music/photo_new/T001R800x800M000{artwork}.jpg"
+          },
+          "timeoutSeconds": 8
+        },
+        {
           "id": "suggestions",
           "label": "搜索联想",
           "description": "首页搜索框的联想词，按歌曲、歌手、专辑分组。",
@@ -569,6 +595,35 @@
           "timeoutSeconds": 10
         },
         {
+          "id": "artistSearch",
+          "label": "搜索歌手头像",
+          "description": "按歌手名搜索歌手，返回歌手头像。",
+          "method": "GET",
+          "url": "https://search.kuwo.cn/r.s",
+          "query": {
+            "client": "kt",
+            "all": "{keyword}",
+            "pn": "0",
+            "rn": "{limit}",
+            "ft": "artist",
+            "encoding": "utf8",
+            "rformat": "json",
+            "mobi": "1"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "abslist",
+            "fields": {
+              "id": "ARTISTID",
+              "name": "ARTIST",
+              "avatar": "hts_PICPATH || PICPATH"
+            },
+            "durationUnit": "seconds",
+            "artworkTemplate": "https://img2.kuwo.cn/star/starheads/{artwork}"
+          },
+          "timeoutSeconds": 8
+        },
+        {
           "id": "album",
           "label": "专辑曲目",
           "description": "按专辑 id 取曲目，固定每页 50 首翻页。",
@@ -939,6 +994,31 @@
           "timeoutSeconds": 10
         },
         {
+          "id": "artistSearch",
+          "label": "搜索歌手头像",
+          "description": "公开明文搜索接口（type=100），按歌手名返回歌手与头像。",
+          "method": "GET",
+          "url": "https://music.163.com/api/search/get/web",
+          "query": {
+            "s": "{keyword}",
+            "type": "100",
+            "offset": "0",
+            "total": "true",
+            "limit": "{limit}"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "result.artists",
+            "fields": {
+              "id": "id",
+              "name": "name",
+              "avatar": "img1v1Url || picUrl"
+            },
+            "durationUnit": "seconds"
+          },
+          "timeoutSeconds": 8
+        },
+        {
           "id": "rankCategories",
           "label": "榜单分类",
           "description": "取官方榜单目录（约 60 个），返回 id、名称与封面。",
@@ -1287,6 +1367,41 @@
             ]
           },
           "timeoutSeconds": 10
+        },
+        {
+          "id": "artistSearch",
+          "label": "搜索歌手头像",
+          "description": "第一步按歌手名查 singerid，第二步查歌手详情取高清头像。",
+          "method": "GET",
+          "url": "https://mobiles.kugou.com/api/v3/search/singer",
+          "query": {
+            "keyword": "{keyword}",
+            "page": "1",
+            "pagesize": "{limit}"
+          },
+          "responseType": "json",
+          "timeoutSeconds": 8,
+          "extract": {
+            "singerId": "data[0].singerid"
+          },
+          "then": {
+            "method": "GET",
+            "url": "https://mobiles.kugou.com/api/v3/singer/info",
+            "query": {
+              "singerid": "{singerId}"
+            },
+            "responseType": "json",
+            "timeoutSeconds": 8,
+            "response": {
+              "listPath": "",
+              "fields": {
+                "id": "data.singerid",
+                "name": "data.singername",
+                "avatar": "data.imgurl"
+              },
+              "durationUnit": "seconds"
+            }
+          }
         },
         {
           "id": "album",
@@ -1698,6 +1813,105 @@
           }
         },
         {
+          "id": "artistSearch",
+          "label": "搜索歌手头像",
+          "description": "汽水车机端歌手搜索：第一步匿名取 client_token，第二步按歌手搜索提取头像。",
+          "method": "GET",
+          "url": "/api/luna/v1/platform/client/token/get/",
+          "query": {
+            "trigger_type": "cold_start",
+            "aid": "765213",
+            "app_id": "765213",
+            "app_name": "byte_autoservice_lite",
+            "version_code": "100010",
+            "version_name": "1.0.10",
+            "channel": "bydSong",
+            "sdk_aid": "753999",
+            "caller_name": "luna_open_sdk",
+            "sdk_version_code": "100000100",
+            "sdk_version_name": "0.0.1",
+            "sdk_channel": "Test",
+            "vehicle_type": "BYD",
+            "device_brand": "BYD",
+            "device_type": "BYD",
+            "device_platform": "android",
+            "resolution": "1920x1080",
+            "os_version": "13",
+            "ac": "wifi",
+            "device_id": "1234567890123456789",
+            "did": "1234567890123456789",
+            "iid": "1234567890123456789",
+            "vehicle_id": "qishui-1234567890123456789",
+            "_timestamp": "{now}",
+            "_nonce": "{nonce}"
+          },
+          "responseType": "json",
+          "timeoutSeconds": 15,
+          "extract": {
+            "clientToken": "client_token"
+          },
+          "then": {
+            "method": "POST",
+            "url": "https://open.douyin.com/api/luna/v1/platform/search/",
+            "query": {
+              "aid": "765213",
+              "app_id": "765213",
+              "app_name": "byte_autoservice_lite",
+              "version_code": "100010",
+              "version_name": "1.0.10",
+              "channel": "bydSong",
+              "sdk_aid": "753999",
+              "caller_name": "luna_open_sdk",
+              "sdk_version_code": "100000100",
+              "sdk_version_name": "0.0.1",
+              "sdk_channel": "Test",
+              "vehicle_type": "BYD",
+              "device_brand": "BYD",
+              "device_type": "BYD",
+              "device_platform": "android",
+              "resolution": "1920x1080",
+              "os_version": "13",
+              "ac": "wifi",
+              "device_id": "1234567890123456789",
+              "did": "1234567890123456789",
+              "iid": "1234567890123456789",
+              "vehicle_id": "qishui-1234567890123456789",
+              "_timestamp": "{now}",
+              "_nonce": "{nonce}"
+            },
+            "bodyEncoding": "json",
+            "body": {
+              "q": "{keyword}",
+              "cursor": "0",
+              "search_id": "koyze",
+              "from_search_id": "koyze",
+              "search_method": "input",
+              "search_type": "artist",
+              "search_scene": "normal",
+              "scene_name": "search",
+              "ab_param": "",
+              "last_viewed_media": {},
+              "common_params": {}
+            },
+            "headers": {
+              "access-token": "{clientToken}",
+              "content-type": "application/json"
+            },
+            "responseType": "json",
+            "timeoutSeconds": 15,
+            "response": {
+              "listPath": "data.result_groups[].data[].entity.artist.base_info",
+              "fields": {
+                "id": "id",
+                "name": "name || simple_display_name",
+                "avatar": "url_avatar.uri"
+              },
+              "durationUnit": "seconds",
+              "artworkTemplate": "https://p3-luna.douyinpic.com/img/{artwork}~tplv-b829550vbb-resize:500:500.jpg"
+            }
+          }
+        },
+        {
           "id": "songListSearch",
           "label": "搜索歌单",
           "description": "汽水网页端歌单搜索，接口稳定，可作为歌曲搜索之外的补充入口。",
@@ -1948,6 +2162,29 @@
             "durationUnit": "seconds",
             "artworkTemplate": "https://d.musicapp.migu.cn/{artwork}"
           }
+        },
+        {
+          "id": "artistSearch",
+          "label": "搜索歌手头像",
+          "description": "按歌手名搜索歌曲并提取 singerList 中的真实歌手头像。",
+          "method": "GET",
+          "url": "/pc/resource/song/item/search/v1.0",
+          "query": {
+            "text": "{keyword}",
+            "pageNo": "1",
+            "pageSize": "{limit}"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "[].singerList[]",
+            "fields": {
+              "id": "id",
+              "name": "name",
+              "avatar": "img"
+            },
+            "durationUnit": "seconds"
+          },
+          "timeoutSeconds": 8
         },
         {
           "id": "songDetail",
@@ -2294,6 +2531,29 @@
               ]
             }
           }
+        },
+        {
+          "id": "artistSearch",
+          "label": "搜索歌手头像",
+          "description": "按歌手名搜索歌手列表，返回高清歌手头像。",
+          "method": "GET",
+          "url": "/api/search/artist/list",
+          "query": {
+            "keyword": "{keyword}",
+            "pn": "0",
+            "rn": "{limit}"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.resultList",
+            "fields": {
+              "id": "artistId",
+              "name": "name",
+              "avatar": "pic"
+            },
+            "durationUnit": "seconds"
+          },
+          "timeoutSeconds": 8
         },
         {
           "id": "songDetail",
@@ -2743,6 +3003,33 @@
               ]
             }
           }
+        },
+        {
+          "id": "artistSearch",
+          "label": "搜索音乐人头像",
+          "description": "按名称搜索 B 站 UP 主信息，提取头像。",
+          "method": "GET",
+          "url": "https://app.bilibili.com/x/v2/search/type",
+          "query": {
+            "keyword": "{keyword}",
+            "type": "2",
+            "pn": "1",
+            "ps": "{limit}",
+            "mobi_app": "android",
+            "platform": "android",
+            "build": "8000000"
+          },
+          "responseType": "json",
+          "response": {
+            "listPath": "data.items",
+            "fields": {
+              "id": "param",
+              "name": "title",
+              "avatar": "cover"
+            },
+            "durationUnit": "seconds"
+          },
+          "timeoutSeconds": 8
         },
         {
           "id": "songDetail",
