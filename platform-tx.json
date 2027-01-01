@@ -14,8 +14,15 @@
       "搜索走 shc.y.qq.com 的 soso 接口（c.y.qq.com 入口已失效，请求需带 Referer）；联想、专辑走 c.y.qq.com 的 fcgi 接口。",
       "逐字歌词走 u.y.qq.com 的 musicu.fcg（GetPlayLyricInfo），返回的 lyric 是 QRC 密文。",
       "歌曲详情、榜单、歌单详情走 u.y.qq.com 的 musicu.fcg，请求体是嵌套 JSON。",
-      "榜单目录 GetAll 与榜单歌曲 GetDetail 的 topid 必须是 JSON 数字，配置里写 {rankId|int}。"
+      "榜单目录 GetAll 与榜单歌曲 GetDetail 的 topid 必须是 JSON 数字，配置里写 {rankId|int}。",
+      "songmid 使用歌曲 MID，songId 和 songid 使用数字歌曲 ID。只在响应提供文件 MID 时传递 strMediaMid 和 mediaMid。"
     ],
+    "scriptFields": {
+      "songId": "songid || songId || id",
+      "songid": "songid || songId || id",
+      "strMediaMid": "strMediaMid || file.media_mid || mediaMid",
+      "mediaMid": "strMediaMid || file.media_mid || mediaMid"
+    },
     "playlist": {
       "links": [
         {
@@ -78,14 +85,14 @@
         "response": {
           "listPath": "data.song.list",
           "fields": {
-            "id": "songmid",
-            "name": "songname",
+            "id": "songmid || mid",
+            "name": "songname || title || name",
             "singer": "singer[].name",
-            "album": "albumname",
+            "album": "albumname || album.name",
             "duration": "interval",
-            "artwork": "albummid",
-            "songmid": "songmid",
-            "albumId": "albummid"
+            "artwork": "albummid || album.mid",
+            "songmid": "songmid || mid",
+            "albumId": "albummid || album.mid"
           },
           "durationUnit": "seconds",
           "notes": [
@@ -161,14 +168,14 @@
         "response": {
           "listPath": "data.list",
           "fields": {
-            "id": "songmid",
-            "name": "songname",
+            "id": "songmid || mid",
+            "name": "songname || title || name",
             "singer": "singer[].name",
-            "album": "albumname",
+            "album": "albumname || album.name",
             "duration": "interval",
-            "artwork": "albummid",
-            "songmid": "songmid",
-            "albumId": "albummid"
+            "artwork": "albummid || album.mid",
+            "songmid": "songmid || mid",
+            "albumId": "albummid || album.mid"
           },
           "durationUnit": "seconds",
           "notes": [
@@ -365,14 +372,14 @@
         "response": {
           "listPath": "toplist.data.songInfoList",
           "fields": {
-            "id": "mid",
-            "name": "title",
+            "id": "mid || songmid",
+            "name": "title || name || songname",
             "singer": "singer[].name",
-            "album": "album.name",
+            "album": "album.name || albumname",
             "duration": "interval",
-            "artwork": "album.mid",
-            "songmid": "mid",
-            "albumId": "album.mid"
+            "artwork": "album.mid || albummid",
+            "songmid": "mid || songmid",
+            "albumId": "album.mid || albummid"
           },
           "durationUnit": "seconds",
           "notes": [
@@ -447,14 +454,14 @@
         "response": {
           "listPath": "dissInfo.data.songlist",
           "fields": {
-            "id": "mid",
-            "name": "title || name",
+            "id": "mid || songmid",
+            "name": "title || name || songname",
             "singer": "singer[].name",
-            "album": "album.name",
+            "album": "album.name || albumname",
             "duration": "interval",
-            "artwork": "album.mid",
-            "songmid": "mid",
-            "albumId": "album.mid"
+            "artwork": "album.mid || albummid",
+            "songmid": "mid || songmid",
+            "albumId": "album.mid || albummid"
           },
           "durationUnit": "seconds",
           "artworkTemplate": "https://y.gtimg.cn/music/photo_new/T002R300x300M000{artwork}.jpg",

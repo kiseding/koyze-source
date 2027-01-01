@@ -18,6 +18,10 @@
       "榜单走 kbangserver.kuwo.cn 的 ksong.s，明文 JSON，免登录。",
       "歌词走 m.kuwo.cn/newh5/singles/songinfoandlrc，需要 httpsStatus=1；该接口偶发限流。"
     ],
+    "scriptFields": {
+      "id": "DC_TARGETID || MUSICRID|stripPrefix:MUSIC_",
+      "songmid": "DC_TARGETID || MUSICRID|stripPrefix:MUSIC_"
+    },
     "playlist": {
       "links": [
         {
@@ -98,18 +102,18 @@
         "response": {
           "listPath": "abslist",
           "fields": {
-            "id": "MUSICRID",
+            "id": "DC_TARGETID || MUSICRID|stripPrefix:MUSIC_ || MUSICRID",
             "name": "SONGNAME",
             "singer": "ARTIST",
             "album": "ALBUM",
             "duration": "DURATION",
             "artwork": "web_albumpic_short",
-            "songmid": "MUSICRID",
+            "songmid": "DC_TARGETID || MUSICRID|stripPrefix:MUSIC_ || MUSICRID",
             "albumId": "ALBUMID"
           },
           "durationUnit": "seconds",
           "notes": [
-            "MUSICRID 形如 MUSIC_12345，取数字部分作 songmid。",
+            "优先使用 DC_TARGETID，缺失时移除 MUSICRID 的 MUSIC_ 前缀。最后一个候选路径兼容旧版客户端。",
             "榜单接口返回小写字段（rid/id/name/artist/duration），解析要兼容两种大小写。",
             "rn 有隐藏上限：传 100 及以上反而只返回 10 首。",
             "web_albumpic_short 是相对路径（120/75/54/xxx.jpg），必须用 artworkTemplate 补上 img1.kuwo.cn/star/albumcover 前缀，否则解析不出可用地址。"
@@ -170,13 +174,13 @@
         "response": {
           "listPath": "abslist",
           "fields": {
-            "id": "MUSICRID",
+            "id": "DC_TARGETID || MUSICRID|stripPrefix:MUSIC_ || MUSICRID",
             "name": "SONGNAME",
             "singer": "ARTIST",
             "album": "ALBUM",
             "duration": "DURATION",
             "artwork": "web_albumpic_short",
-            "songmid": "MUSICRID",
+            "songmid": "DC_TARGETID || MUSICRID|stripPrefix:MUSIC_ || MUSICRID",
             "albumId": "ALBUMID"
           },
           "durationUnit": "seconds",
@@ -234,13 +238,13 @@
         "response": {
           "listPath": "musiclist",
           "fields": {
-            "id": "id",
+            "id": "id || rid || DC_TARGETID || MUSICRID|stripPrefix:MUSIC_ || MUSICRID",
             "name": "name",
             "singer": "artist",
             "album": "album",
             "albumId": "albumid",
             "duration": "song_duration",
-            "songmid": "id"
+            "songmid": "id || rid || DC_TARGETID || MUSICRID|stripPrefix:MUSIC_ || MUSICRID"
           },
           "durationUnit": "seconds",
           "notes": [
@@ -309,8 +313,8 @@
         "response": {
           "listPath": "musiclist",
           "fields": {
-            "id": "id || MUSICRID",
-            "songmid": "id || MUSICRID",
+            "id": "id || rid || DC_TARGETID || MUSICRID|stripPrefix:MUSIC_ || MUSICRID",
+            "songmid": "id || rid || DC_TARGETID || MUSICRID|stripPrefix:MUSIC_ || MUSICRID",
             "name": "name || SONGNAME",
             "singer": "artist || ARTIST",
             "album": "album || ALBUM",
