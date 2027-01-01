@@ -60,8 +60,9 @@ https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/qdy/la
 | 波点音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bodian.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bodian.json |
 | 哔哩哔哩 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bilibili.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-bilibili.json |
 | 5sing原创音乐 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-fivesing.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-fivesing.json |
+| 喜马拉雅 | https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-ximalaya.json | https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-ximalaya.json |
 
-九个平台都在 `checkQuery` 中指定常规音源检测的首选搜索词，并在存在 VIP 限制的平台通过 `vipCheckQuery` 指定 VIP 曲目检测词（支持 VIP 检测的客户端通过完整音频校验后会展示 VIP 徽章）。检测只覆盖已导入音源脚本声明支持的平台和音质，搜到样本不保证能播放。
+十个平台都在 `checkQuery` 中指定常规音源检测的首选搜索词，并在存在 VIP 限制的平台通过 `vipCheckQuery` 指定 VIP 曲目检测词（支持 VIP 检测的客户端通过完整音频校验后会展示 VIP 徽章）。检测只覆盖已导入音源脚本声明支持的平台和音质，搜到样本不保证能播放。
 
 QQ 音乐和网易云音乐支持歌单搜索、查看曲目和链接导入。支持 `playlist.useForSearch` 的客户端在网易云搜索页也会批量读取歌单曲目。旧版客户端可能只显示前 10 首，可以用分享链接导入完整歌单。
 
@@ -73,7 +74,9 @@ QQ 音乐和网易云音乐支持歌单搜索、查看曲目和链接导入。�
 
 5sing原创音乐（`fivesing`）支持歌曲和歌单搜索、公开歌单分享链接导入、原创/翻唱排行榜、单曲详情、动态 LRC 歌词和歌曲评论，走官方单级 HTTPS 域名 `5sapi.kugou.com`。播放需另行导入支持 `fivesing` 的音源脚本。
 
-九平台合并包（一次导入全部，沿用原链接）
+喜马拉雅支持单集搜索，在歌单页可搜索专辑，也可通过公开专辑链接导入。未登录时专辑详情和导入仅包含首页，最多 30 集。播放需另行导入支持 `ximalaya` 的音源脚本。
+
+十平台合并包（一次导入全部，沿用原链接）
 
 原始链接
 https://raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platforms-five-bundle.json

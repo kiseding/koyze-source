@@ -1,0 +1,153 @@
+{
+  "format": "koyze-platform-api/1",
+  "configUrl": "https://gh-proxy.org/raw.githubusercontent.com/kiseding/koyze-source/refs/heads/main/platform-ximalaya.json",
+  "platform": {
+    "platform": "ximalaya",
+    "name": "喜马拉雅",
+    "shortName": "喜马拉雅",
+    "checkQuery": "相声",
+    "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b4/02/68/b40268df-ab7d-8a16-b13a-b1d356c3f067/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/128x128bb.jpg",
+    "baseUrl": "https://www.ximalaya.com",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "referer": "https://www.ximalaya.com/",
+    "notes": [
+      "喜马拉雅支持单集搜索，在歌单页可搜索专辑，也可通过公开专辑链接导入。未登录时专辑详情和导入仅包含首页，最多 30 集。播放需另行导入支持 ximalaya 的音源脚本。"
+    ],
+    "scriptFields": {
+      "trackId": "trackId || id",
+      "albumId": "albumId || album_id",
+      "anchorId": "anchorId || uid",
+      "isPaid": "isPaid || is_paid"
+    },
+    "artwork": {
+      "hosts": [
+        "imagev2.xmcdn.com"
+      ],
+      "upgrades": [
+        {
+          "pattern": "^http://imagev2\\.xmcdn\\.com/",
+          "replace": "https://imagev2.xmcdn.com/"
+        }
+      ]
+    },
+    "playlist": {
+      "links": [
+        {
+          "hosts": [
+            "www.ximalaya.com",
+            "m.ximalaya.com",
+            "ximalaya.com"
+          ],
+          "idPatterns": [
+            "/album/(\\d+)(?:[/?#]|$)"
+          ]
+        }
+      ],
+      "detail": "songListDetail",
+      "useForSearch": true,
+      "name": "data.mainInfo.albumTitle"
+    },
+    "calls": [
+      {
+        "id": "search",
+        "label": "搜索单集",
+        "method": "GET",
+        "url": "https://search.ximalaya.com/front/v1",
+        "query": {
+          "core": "track",
+          "kw": "{keyword}",
+          "page": "{page}",
+          "rows": "{limit}"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "response.docs",
+          "fields": {
+            "id": "id",
+            "name": "title",
+            "singer": "nickname",
+            "artwork": "cover_path || album_cover_path",
+            "album": "album_title",
+            "albumId": "album_id",
+            "duration": "duration",
+            "songmid": "id"
+          },
+          "durationUnit": "seconds"
+        }
+      },
+      {
+        "id": "songListSearch",
+        "label": "搜索专辑",
+        "method": "GET",
+        "url": "https://search.ximalaya.com/front/v1",
+        "query": {
+          "core": "album",
+          "kw": "{keyword}",
+          "page": "{page}",
+          "rows": "{limit}"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "response.docs",
+          "fields": {
+            "id": "id",
+            "name": "title",
+            "singer": "nickname",
+            "artwork": "cover_path || album_cover_path"
+          },
+          "durationUnit": "seconds"
+        }
+      },
+      {
+        "id": "album",
+        "label": "专辑节目（前 30 集）",
+        "method": "GET",
+        "url": "/revision/album",
+        "query": {
+          "albumId": "{id}"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.tracksInfo.tracks",
+          "fields": {
+            "id": "trackId",
+            "name": "title",
+            "singer": "anchorName",
+            "album": "albumTitle",
+            "albumId": "albumId",
+            "duration": "duration",
+            "artwork": "albumCoverPath",
+            "songmid": "trackId"
+          },
+          "durationUnit": "seconds",
+          "artworkTemplate": "https://imagev2.xmcdn.com/{artwork}"
+        }
+      },
+      {
+        "id": "songListDetail",
+        "label": "导入专辑（前 30 集）",
+        "method": "GET",
+        "url": "/revision/album",
+        "query": {
+          "albumId": "{id}"
+        },
+        "responseType": "json",
+        "response": {
+          "listPath": "data.tracksInfo.tracks",
+          "fields": {
+            "id": "trackId",
+            "name": "title",
+            "singer": "anchorName",
+            "album": "albumTitle",
+            "albumId": "albumId",
+            "duration": "duration",
+            "artwork": "albumCoverPath",
+            "songmid": "trackId"
+          },
+          "durationUnit": "seconds",
+          "artworkTemplate": "https://imagev2.xmcdn.com/{artwork}"
+        }
+      }
+    ]
+  }
+}
